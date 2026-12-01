@@ -11,6 +11,22 @@
 
 ---
 
+## 0. 原始材料位置（绝对路径）
+
+| 材料 | 路径 |
+|---|---|
+| 附件1 课题申报表 | `/Users/yzh/thesis/附件1课题申报表-*.docx` |
+| 附件2 任务书 | `/Users/yzh/thesis/附件2任务书-*.docx` |
+| 附件3 开题报告 | `/Users/yzh/thesis/附件3开题报告-*.doc` |
+| 附件4 答辩记录表 | `/Users/yzh/thesis/附件4开题答辩记录表-*.docx` |
+| 原始数据集 | `/Users/yzh/thesis/top_podcasts.csv` |
+| 学校模板 | `/Users/yzh/thesis/毕业论文参考模板/` |
+
+数据集已软链为 `data/raw/top_podcasts.csv`。需要读附件时直接用上述绝对路径。
+若会话只在 `podcast_system/` 下打开，可用 `/add-dir /Users/yzh/thesis` 把上级目录加入工作区。
+
+---
+
 ## 1. 课题与交付物
 
 题目：基于数据挖掘的 Spotify 播客分析与内容推荐系统设计。
