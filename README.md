@@ -34,6 +34,12 @@ python -m src.podcast.ingest --csv data/raw/top_podcasts.csv
 
 # 最小竖切：TF-IDF → Top10
 python scripts/smoke_tfidf.py
+
+# 阶段 3 需要的一次性 NLTK 数据（stopwords / wordnet / omw-1.4 / POS tagger）
+python scripts/setup_nltk.py
+
+# 阶段 3：构建并冻结语料（全量，不扫描）
+python scripts/build_corpus.py --run-id 20261201-stage3-<hash> --skip-scan
 ```
 
 ## 目录

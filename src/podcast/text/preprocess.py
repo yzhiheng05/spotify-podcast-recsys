@@ -1,11 +1,12 @@
-"""阶段 3 预处理：小写、词项正则、NLTK 停用词、WordNet 词形还原。
+"""阶段 3 预处理：分词、词性标注、小写、停用词、WordNet 词形还原。
 
-口径见 `docs/实验协议.md` 5.1 节：
-- 小写；
-- 英文停用词（NLTK）；
-- WordNet 词形还原（按 NLTK 词性标注映射到 WordNet 词性）；
-- 词项模式 ``(?u)\\b[a-zA-Z][a-zA-Z0-9\\-]+\\b``，保留字母、数字与连字符，
-  纯标点与单字符词项被排除。
+口径见 `docs/实验协议.md` 5.1 节，顺序固定：
+1. 在保留原始大小写的文本上按 ``TOKEN_PATTERN`` 分词；
+2. 在原始大小写词项上做 NLTK POS 标注；
+3. 词项统一小写；
+4. 过滤 NLTK 英文停用词（另补 ``us``）；
+5. 对映射到 WordNet 词性（n/v/a/r）的词按该词性做词形还原；
+   其余词性保留小写原词；还原结果少于 2 个字符时保留小写原词。
 
 本模块只负责“文本 -> 词项列表”，向量化参数（min_df/max_df/norm 等）在
 ``vectorize.py`` 中设置，保证三种表示共用同一词表。
@@ -27,8 +28,40 @@ _TOKEN_RE = re.compile(TOKEN_PATTERN)
 
 # NLTK 英文停用词遗漏了第一人称复数宾格代词 "us"；若不补充，WordNet 会把
 # "us" 还原成字母 "u"，在主题词里形成伪词项。该补充写入实验协议 5.1。
-STOPWORDS: frozenset[str] = frozenset(stopwords.words("english")) | {"us"}
-_LEMMATIZER = WordNetLemmatizer()
+STOPWORDS_EXTRA: frozenset[str] = frozenset({"us"})
+
+NLTK_REQUIRED = (
+    ("corpora/stopwords", "stopwords"),
+    ("corpora/wordnet", "wordnet"),
+    ("taggers/averaged_perceptron_tagger_eng", "averaged_perceptron_tagger_eng"),
+)
+
+
+@lru_cache(maxsize=1)
+def get_stopwords() -> frozenset[str]:
+    """NLTK 英文停用词 + 补充的 ``us``。"""
+    return frozenset(stopwords.words("english")) | STOPWORDS_EXTRA
+
+
+@lru_cache(maxsize=1)
+def get_lemmatizer() -> WordNetLemmatizer:
+    return WordNetLemmatizer()
+
+
+def ensure_nltk_data() -> None:
+    """一次性检查阶段 3 所需的三类 NLTK 数据，缺失时给出可执行提示。"""
+    missing: list[str] = []
+    for path, package in NLTK_REQUIRED:
+        try:
+            nltk.data.find(path)
+        except LookupError:
+            missing.append(package)
+    if missing:
+        raise RuntimeError(
+            "缺少 NLTK 数据："
+            + ", ".join(missing)
+            + "；请先运行 .venv/bin/python scripts/setup_nltk.py"
+        )
 
 
 def penn_to_wordnet(tag: str) -> str | None:
@@ -44,53 +77,43 @@ def penn_to_wordnet(tag: str) -> str | None:
     return None
 
 
-def basic_tokens(text: str | None) -> list[str]:
-    """小写 + 词项正则 + 停用词过滤；此时尚未做词形还原。"""
-    tokens = [t for t in _TOKEN_RE.findall((text or "").lower()) if t not in STOPWORDS]
-    return tokens
+def tokenize(text: str | None) -> list[str]:
+    """返回保留原始大小写的词项；不做小写或停用词过滤。"""
+    return _TOKEN_RE.findall(text or "")
 
 
 def analyze_tokens(tokens: Sequence[str]) -> list[str]:
-    """对已过滤的原始词项做 POS 标注与 WordNet 词形还原。"""
+    """对原始大小写词项做 POS 标注，再小写、过滤停用词、按词性还原。"""
     if not tokens:
         return []
     tagged = nltk.pos_tag(list(tokens))
+    stops = get_stopwords()
+    lemmatizer = get_lemmatizer()
     out: list[str] = []
     for word, tag in tagged:
+        lower = word.lower()
+        if lower in stops:
+            continue
         wn_pos = penn_to_wordnet(tag)
         if wn_pos is None:
-            # 代词、限定词等不是 WordNet 支持的内容词性，保留原词；
-            # 否则默认按名词还原会把 "us" 变成 "u"。
-            out.append(word)
+            # 代词、限定词等不是 WordNet 支持的内容词性，保留小写原词。
+            out.append(lower)
             continue
-        lemma = _LEMMATIZER.lemmatize(word, wn_pos)
-        # 词项模式要求至少 2 个字符，还原结果过短时保留原词
-        out.append(lemma if len(lemma) >= 2 else word)
+        lemma = lemmatizer.lemmatize(lower, wn_pos)
+        # 词项模式要求至少 2 个字符，还原结果过短时保留小写原词。
+        out.append(lemma if len(lemma) >= 2 else lower)
     return out
 
 
 def analyze(text: str | None) -> list[str]:
     """单文档完整预处理。"""
-    return analyze_tokens(basic_tokens(text))
-
-
-@lru_cache(maxsize=1)
-def _tagger_available() -> bool:
-    """确认 POS 标注器数据已安装；缺数据时直接报错，避免静默降级。"""
-    try:
-        nltk.pos_tag(["check"])
-        return True
-    except LookupError as exc:  # pragma: no cover - 环境问题
-        raise RuntimeError(
-            "缺少 NLTK 词性标注数据 averaged_perceptron_tagger_eng；"
-            "请先安装 NLTK 数据后再构建语料。"
-        ) from exc
+    return analyze_tokens(tokenize(text))
 
 
 def analyze_texts(texts: Iterable[str], show_progress: bool = True) -> list[list[str]]:
-    """批量预处理。"""
+    """批量预处理；先确认 NLTK 数据齐全，避免长任务中途失败。"""
 
-    _tagger_available()
+    ensure_nltk_data()
     items = list(texts)
     if show_progress:
         try:

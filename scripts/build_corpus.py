@@ -1,12 +1,14 @@
 """阶段 3：构建并冻结建模语料，扫描 LDA/NMF 的主题数 K。
 
 用法（项目根目录）：
-    .venv/bin/python scripts/build_corpus.py --run-id 20261201-stage3-<hash>
+    .venv/bin/python scripts/build_corpus.py --run-id 20261201-stage3-<hash> --skip-scan
+    .venv/bin/python scripts/build_corpus.py --run-id 20261201-stage3-<hash> --scan-only
     .venv/bin/python scripts/build_corpus.py --run-id smoke-stage3 --limit 5000 --skip-scan
 
 产物写入 ``artifacts/<run_id>/``：
     corpus/doc_ids.json, vocab.json, counts.npz, tfidf.npz, corpus.parquet, stats.json
     models/scan/<model>_k<K>_topics.csv, <model>_k<K>_representatives.csv
+    models/scan/scan_config.json
     models/k_selection.csv
     protocol.sha256
 """
@@ -14,7 +16,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import time
@@ -28,14 +29,28 @@ from scipy import sparse
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.podcast.config import (  # noqa: E402
+    ARTIFACTS,
     DATA_PROCESSED,
     DOCS,
+    EXPECTED_RECOMMENDABLE_DOCS,
     RANDOM_SEED,
-    git_short_hash,
-    run_dir,
+    git_state,
+    prepare_run_dir,
 )
-from src.podcast.text.preprocess import TOKEN_PATTERN, analyze_texts  # noqa: E402
+from src.podcast.text.checks import (  # noqa: E402
+    assert_corpus_frame,
+    assert_matrices,
+    sha256_file,
+    validate_corpus_stats,
+)
+from src.podcast.text.preprocess import (  # noqa: E402
+    STOPWORDS_EXTRA,
+    TOKEN_PATTERN,
+    analyze_texts,
+    get_stopwords,
+)
 from src.podcast.text.topics import (  # noqa: E402
+    WEIGHT_SHARE_DEFINITION,
     build_dictionary,
     compute_coherence,
     fit_lda,
@@ -43,18 +58,11 @@ from src.podcast.text.topics import (  # noqa: E402
     lda_document_vectors,
     nmf_document_vectors,
     top_documents,
+    top_term_rows,
     top_topic_words,
     topic_diversity,
 )
 from src.podcast.text.vectorize import build_matrices, row_norms  # noqa: E402
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def package_version(name: str) -> str:
@@ -70,15 +78,34 @@ def parse_k_grid(raw: str) -> list[int]:
     return [int(x) for x in raw.replace(" ", "").split(",") if x]
 
 
-def build_corpus_frame(parquet: Path, limit: int | None) -> pd.DataFrame:
-    df = pd.read_parquet(parquet)
-    df = df[df["is_recommendable"] == 1].copy()
+def build_corpus_frame(
+    parquet: Path,
+    limit: int | None,
+    *,
+    expected_docs: int = EXPECTED_RECOMMENDABLE_DOCS,
+) -> tuple[pd.DataFrame, dict]:
+    """读取、筛选、校验并固定文档顺序；返回语料表与校验记录。"""
+    if limit is not None and limit <= 0:
+        raise SystemExit("--limit 必须是正整数；不做冒烟时请不要传 --limit")
+    raw = pd.read_parquet(parquet)
+    input_rows = int(len(raw))
+    rec = raw[raw["is_recommendable"] == 1].copy()
+    recommendable_rows = int(len(rec))
+    # 校验在截断前、在完整的可推荐集合上做
+    checks = assert_corpus_frame(rec, limit=None, expected_docs=expected_docs)
     # 固定文档顺序：按 episodeUri 字典序升序，保证跨机器可复现
-    df = df.sort_values("episode_uri", kind="mergesort").reset_index(drop=True)
-    if limit:
-        df = df.head(limit).reset_index(drop=True)
-    df.insert(0, "doc_id", np.arange(len(df), dtype=np.int64))
-    return df
+    rec = rec.sort_values("episode_uri", kind="mergesort").reset_index(drop=True)
+    if limit is not None:
+        rec = rec.head(limit).reset_index(drop=True)
+    rec.insert(0, "doc_id", np.arange(len(rec), dtype=np.int64))
+    checks = assert_corpus_frame(rec, limit=limit, expected_docs=expected_docs)
+    checks.update(
+        {
+            "input_rows": input_rows,
+            "recommendable_rows": recommendable_rows,
+        }
+    )
+    return rec, checks
 
 
 def matrix_summary(matrix: sparse.spmatrix) -> dict:
@@ -109,23 +136,7 @@ def write_scan_tables(
 ) -> None:
     scan_dir.mkdir(parents=True, exist_ok=True)
 
-    topic_rows = []
-    for topic_id, words in enumerate(topics_words):
-        row = np.asarray(components[topic_id], dtype=np.float64)
-        order = np.argsort(-row)[:n_top_words]
-        total = float(row[order].sum()) or 1.0
-        for rank, idx in enumerate(order, start=1):
-            topic_rows.append(
-                {
-                    "model": model_name,
-                    "k": k,
-                    "topic_id": topic_id,
-                    "rank": rank,
-                    "term": str(terms[idx]),
-                    "weight": float(row[idx]),
-                    "weight_share": float(row[idx]) / total,
-                }
-            )
+    topic_rows = top_term_rows(model_name, k, components, terms, n_top_words)
     pd.DataFrame(topic_rows).to_csv(
         scan_dir / f"{model_name}_k{k}_topics.csv", index=False, encoding="utf-8-sig"
     )
@@ -166,11 +177,34 @@ def scan_topics(
 ) -> None:
     scan_dir = out_dir / "models" / "scan"
     scan_dir.mkdir(parents=True, exist_ok=True)
-    coherence_texts = tokenized
-    if args.coherence_sample and args.coherence_sample < len(tokenized):
+    (scan_dir / "scan_config.json").write_text(
+        json.dumps(
+            {
+                "k_grid": list(args.k_grid),
+                "coherence": args.coherence,
+                "coherence_sample": args.coherence_sample,
+                "n_top_words": args.n_top_words,
+                "n_top_docs": args.n_top_docs,
+                "lda_max_iter": args.lda_max_iter,
+                "nmf_max_iter": args.nmf_max_iter,
+                "random_seed": RANDOM_SEED,
+                "dictionary_vocab_size": int(len(terms)),
+                "weight_share_definition": WEIGHT_SHARE_DEFINITION,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    # 一致性只统计矩阵词表中的词项，与建模矩阵保持同一词表
+    vocab_set = set(map(str, terms))
+    filtered = [[w for w in doc if w in vocab_set] for doc in tokenized]
+    coherence_texts = filtered
+    if args.coherence_sample and args.coherence_sample < len(filtered):
         rng = np.random.default_rng(RANDOM_SEED)
-        idx = np.sort(rng.choice(len(tokenized), args.coherence_sample, replace=False))
-        coherence_texts = [tokenized[i] for i in idx]
+        idx = np.sort(rng.choice(len(filtered), args.coherence_sample, replace=False))
+        coherence_texts = [filtered[i] for i in idx]
     coherence_dictionary = build_dictionary(coherence_texts)
 
     rows: list[dict] = []
@@ -244,7 +278,7 @@ def main() -> None:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--limit", type=int, default=None, help="小样本冒烟时使用")
     parser.add_argument("--k-grid", default="5,10,15,20,25,30")
-    parser.add_argument("--coherence", default="c_v", choices=["c_v", "c_npmi", "u_mass"])
+    parser.add_argument("--coherence", default="c_v", choices=["c_v", "c_npmi"])
     parser.add_argument(
         "--coherence-sample",
         type=int,
@@ -261,13 +295,32 @@ def main() -> None:
         action="store_true",
         help="只读取已冻结的 corpus/ 做 K 扫描，不重建语料",
     )
+    parser.add_argument("--force", action="store_true", help="允许覆盖已有产物")
+    parser.add_argument("--allow-dirty", action="store_true", help="允许已跟踪文件有未提交修改")
     args = parser.parse_args()
 
     args.k_grid = parse_k_grid(args.k_grid)
-    out_dir = run_dir(args.run_id)
-    corpus_dir = out_dir / "corpus"
+    parquet = args.parquet.resolve()
+    if not parquet.exists():
+        parser.error(f"找不到 parquet：{parquet}")
+    state = git_state()
 
     if args.scan_only:
+        out_dir = ARTIFACTS / args.run_id
+        corpus_dir = out_dir / "corpus"
+        stats_path = corpus_dir / "stats.json"
+        if not stats_path.exists():
+            parser.error(f"找不到已冻结语料：{stats_path}")
+        stats = json.loads(stats_path.read_text(encoding="utf-8"))
+        validate_corpus_stats(
+            stats,
+            allow_partial=args.limit is not None,
+            expected_run_id=args.run_id,
+        )
+        k_sel = out_dir / "models" / "k_selection.csv"
+        if k_sel.exists() and not args.force:
+            parser.error(f"{k_sel} 已存在；如需重扫请加 --force")
+
         df = pd.read_parquet(corpus_dir / "corpus.parquet")
         tokenized = [str(t).split() for t in df["tokens"]]
         counts = sparse.load_npz(corpus_dir / "counts.npz").tocsr()
@@ -278,14 +331,24 @@ def main() -> None:
         )
         print(f"扫描模式：加载 {len(df):,} 文档 / 词表 {len(terms):,}")
         scan_topics(args, df, tokenized, counts, tfidf, terms, out_dir)
-        print(f"K 扫描完成：{out_dir / 'models' / 'k_selection.csv'}")
+        print(f"K 扫描完成：{k_sel}")
         return
 
-    corpus_dir.mkdir(parents=True, exist_ok=True)
-    partial = args.limit is not None
+    if args.limit is None and state["dirty_tracked"] and not args.allow_dirty:
+        parser.error(
+            "全量运行要求工作区已跟踪文件无修改；请先提交，或显式加 --allow-dirty"
+        )
 
-    df = build_corpus_frame(args.parquet, args.limit)
-    print(f"文档数：{len(df):,}（partial={partial}）")
+    # 先读数据并校验，失败时不留下空 run 目录
+    df, corpus_checks = build_corpus_frame(parquet, args.limit)
+    partial = args.limit is not None
+    print(
+        f"文档数：{len(df):,}（partial={partial}；期望 {EXPECTED_RECOMMENDABLE_DOCS:,}）"
+    )
+
+    out_dir = prepare_run_dir(args.run_id, force=args.force)
+    corpus_dir = out_dir / "corpus"
+    corpus_dir.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
     tokenized = analyze_texts(df["model_text"].tolist())
@@ -303,6 +366,7 @@ def main() -> None:
         f"词表 {len(terms):,}；counts nnz {matrices.counts.nnz:,}；"
         f"tfidf nnz {matrices.tfidf.nnz:,}"
     )
+    matrix_checks = assert_matrices(matrices.counts, matrices.tfidf, terms, len(df))
 
     # ---- 冻结文件 ----
     doc_ids = df["episode_uri"].tolist()
@@ -353,17 +417,42 @@ def main() -> None:
     (out_dir / "protocol.sha256").write_text(protocol_sha + "\n", encoding="utf-8")
 
     stats = {
+        "schema_version": 2,
         "run_id": args.run_id,
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "partial": partial,
         "limit": args.limit,
-        "git_short_hash": git_short_hash(),
-        "source_parquet": str(args.parquet),
+        "expected_docs": int(EXPECTED_RECOMMENDABLE_DOCS),
+        "actual_docs": int(len(df)),
         "n_docs": int(len(df)),
+        "input": {
+            "input_rows": int(corpus_checks["input_rows"]),
+            "recommendable_rows": int(corpus_checks["recommendable_rows"]),
+        },
+        "source_parquet": str(parquet),
+        "git": state,
+        "flags": {
+            "force": bool(args.force),
+            "allow_dirty": bool(args.allow_dirty),
+            "skip_scan": bool(args.skip_scan),
+            "scan_only": False,
+        },
         "preprocessing": {
+            "pipeline": [
+                "regex_tokenize_original_case",
+                "nltk_pos_tag_original_case",
+                "lowercase",
+                "stopword_filter",
+                "wordnet_lemmatize_pos_mapped",
+            ],
             "lowercase": True,
-            "stopwords": "nltk.english",
-            "lemmatizer": "nltk.WordNetLemmatizer (POS-aware)",
+            "stopword_source": "nltk.corpus.stopwords.words('english')",
+            "stopwords_extra": sorted(STOPWORDS_EXTRA),
+            "stopword_count": int(len(get_stopwords())),
+            "lemmatizer": "nltk.stem.WordNetLemmatizer",
+            "lemmatizer_mode": "pos_aware",
+            "non_wordnet_pos": "keep_lowercase_surface",
+            "short_lemma_rule": "len(lemma) >= 2 else lowercase_surface",
             "token_pattern": TOKEN_PATTERN,
             "empty_docs": empty_docs,
         },
@@ -377,6 +466,7 @@ def main() -> None:
             "counts": matrix_summary(matrices.counts),
             "tfidf": matrix_summary(matrices.tfidf),
         },
+        "checks": {"corpus": corpus_checks, "matrices": matrix_checks},
         "token_stats": {
             "total_tokens": int(n_kept.sum()),
             "mean": float(n_kept.mean()),
