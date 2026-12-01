@@ -2,6 +2,12 @@
 
 本项目是本科毕业设计：基于数据挖掘的 Spotify 播客分析与内容推荐系统。
 
+## 固定开场白（用户可直接复制）
+
+> 先完整读取 `PROGRESS.md` 和 `docs/实验协议.md`，运行 `git status` 与 `git log --oneline -5`，然后向我复述：当前阶段、已冻结的数字、下一步任务、不能动的东西。我确认后你再开始。
+
+如果你在上级目录 `~/thesis` 开对话，把路径换成 `podcast_system/PROGRESS.md` 和 `podcast_system/docs/实验协议.md`。
+
 ## 每次新对话开始，先做这三件事
 
 1. **完整读取 `PROGRESS.md`**：当前阶段、已冻结数字、下一步任务、不能动的东西。
