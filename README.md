@@ -1,0 +1,35 @@
+# 基于数据挖掘的 Spotify 播客分析与内容推荐系统
+
+本科毕业设计项目。数据源为 Kaggle *Top Spotify Podcast Episodes (Daily Updated)*，
+研究窗口 2025-10-11 至 2026-07-27，六个英语市场：us / gb / ca / au / nz / ie。
+
+## 环境
+
+- Python 3.12（`/opt/homebrew/bin/python3.12`）
+- MySQL 26.x（Homebrew）
+- Node 26.x（前端）
+
+## 快速开始
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 数据事实核对（只读，不写数据库）
+python -m src.podcast.facts --csv data/raw/top_podcasts.csv
+
+# MySQL
+brew services start mysql
+mysql -u root < scripts/init_db.sql
+cp .env.example .env   # 填写密码
+```
+
+## 目录
+
+- `src/podcast/`：数据、分析、文本、推荐、评价、API
+- `data/`：原始数据与中间产物（不入 git）
+- `artifacts/<run_id>/`：每次运行的冻结产物
+- `docs/实验协议.md`：实验口径，冻结后只读
+- `frontend/`：Vite + Vue3 + ECharts
+- `thesis/`：论文初稿与图表
