@@ -176,6 +176,7 @@ def collect(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
         SELECT
             COUNT(*) AS episodes_total,
             COUNT(*) FILTER (WHERE regexp_matches(languages, 'en(-[A-Za-z]+)?')) AS episodes_with_en,
+            COUNT(*) FILTER (WHERE languages LIKE '%''en''%') AS episodes_strict_en,
             COUNT(*) FILTER (WHERE languages IS NULL) AS episodes_lang_null
         FROM episodes
         """,
@@ -301,6 +302,26 @@ def collect(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
                 GROUP BY episode_uri
                 HAVING COUNT(DISTINCT description) > 1
             )) AS episodes_with_multiple_descriptions
+        """,
+    )
+
+    facts["show_name_conflicts"] = _one(
+        con,
+        """
+        SELECT
+            (SELECT COUNT(*) FROM (
+                SELECT show_uri FROM win
+                WHERE show_name IS NOT NULL
+                GROUP BY show_uri
+                HAVING COUNT(DISTINCT show_name) > 1
+            )) AS shows_with_multiple_names,
+            (SELECT COUNT(*) FROM (
+                SELECT show_name FROM win
+                WHERE show_name IS NOT NULL
+                GROUP BY show_name
+                HAVING COUNT(DISTINCT show_uri) > 1
+            )) AS names_with_multiple_shows,
+            (SELECT COUNT(*) FROM win WHERE show_name IS NULL) AS rows_with_null_show_name
         """,
     )
 
@@ -506,7 +527,9 @@ def write_markdown(facts: dict[str, Any], run_id: str, path: Path) -> None:
         "## 4. 语言标签",
         "",
         f"- 单集总数：{lg['episodes_total']:,}",
-        f"- 含 `en` / `en-*` 的单集：{lg['episodes_with_en']:,}",
+        f"- 宽口径（`en` 或 `en-*`）单集：{lg['episodes_with_en']:,}",
+        f"- 严格 `['en']` 单集：{lg['episodes_strict_en']:,}",
+        f"- 地区变体：{lg['episodes_with_en'] - lg['episodes_strict_en']:,}",
         f"- 语言标签为空：{lg['episodes_lang_null']:,}",
         "",
         "Top 15 语言代码（按单集数）：",
@@ -568,6 +591,7 @@ def write_markdown(facts: dict[str, Any], run_id: str, path: Path) -> None:
 
     er = facts["episode_recurrence"]
     vc = facts["version_conflicts"]
+    sn = facts["show_name_conflicts"]
     lines += [
         "",
         "## 7. 单集重复与版本冲突",
@@ -581,6 +605,12 @@ def write_markdown(facts: dict[str, Any], run_id: str, path: Path) -> None:
         f"| 同一单集对应多个 showUri | {vc['episodes_with_multiple_shows']:,} |",
         f"| 同一单集对应多个标题 | {vc['episodes_with_multiple_titles']:,} |",
         f"| 同一单集对应多个简介 | {vc['episodes_with_multiple_descriptions']:,} |",
+        f"| 同一 showUri 对应多个节目名 | {sn['shows_with_multiple_names']:,} |",
+        f"| 同一节目名对应多个 showUri | {sn['names_with_multiple_shows']:,} |",
+        f"| show.name 为空的上榜记录 | {sn['rows_with_null_show_name']:,} |",
+        "",
+        "说明：节目数按 `showUri` 计为 1,980；节目名有 2,056 个，是因为部分 feed 在窗口内改过名（如改名、限定系列），"
+        "以及 8 个 `showUri` 的 `show.name` 为空。节目集中度以 `showUri` 为口径。",
         "",
         "单集出现日期数的分位数（50% / 75% / 90% / 95% / 99%）：",
         "",
