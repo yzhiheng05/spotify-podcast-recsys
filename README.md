@@ -19,10 +19,16 @@ pip install -r requirements.txt
 # 数据事实核对（只读，不写数据库）
 python -m src.podcast.facts --csv data/raw/top_podcasts.csv
 
-# MySQL
+# MySQL 建库建表
 brew services start mysql
-mysql -u root < scripts/init_db.sql
-cp .env.example .env   # 填写密码
+cp .env.example .env   # 填写数据库密码与 root 密码
+python scripts/init_db.py
+
+# 全量入库（约 1 分钟）
+python -m src.podcast.ingest --csv data/raw/top_podcasts.csv
+
+# 最小竖切：TF-IDF → Top10
+python scripts/smoke_tfidf.py
 ```
 
 ## 目录
