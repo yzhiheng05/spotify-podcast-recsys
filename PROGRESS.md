@@ -6,8 +6,8 @@
 - 项目根目录：`/Users/yzh/thesis/podcast_system`
 - 原始数据：`/Users/yzh/thesis/top_podcasts.csv`（软链到 `data/raw/top_podcasts.csv`）
 - 最近更新：2026-12-01
-- 当前阶段：**阶段 2 完成，准备进入阶段 3（文本建模与语料冻结）**
-- 当前分支：`main`，最新提交 `d68e758`
+- 当前阶段：**阶段 3 进行中：全量语料已冻结（G3 通过），K 扫描运行中**
+- 当前分支：`main`，最新提交 `3809e04`
 
 ---
 
@@ -61,6 +61,9 @@
 ```bash
 source .venv/bin/activate
 
+# 阶段 3 一次性 NLTK 数据（stopwords / wordnet / omw-1.4 / POS tagger）
+python scripts/setup_nltk.py
+
 # 数据事实核对（只读）
 python -m src.podcast.facts --csv data/raw/top_podcasts.csv
 
@@ -75,6 +78,15 @@ python scripts/analyze.py --run-id <run_id>
 
 # 第 4 章图表
 python scripts/make_figures.py --run-id <run_id>
+
+# 阶段 3：全量语料（约 2 分钟）
+python scripts/build_corpus.py --run-id <run_id> --skip-scan
+
+# 阶段 3：K 扫描（30–60 分钟，后台跑）
+python scripts/build_corpus.py --run-id <run_id> --scan-only --k-grid 5,10,15,20,25,30
+
+# 阶段 3：按选定 K 训练并导出
+python scripts/finalize_topics.py --run-id <run_id> --lda-k <K> --nmf-k <K>
 
 # 最小竖切
 python scripts/smoke_tfidf.py --run-id <run_id>
