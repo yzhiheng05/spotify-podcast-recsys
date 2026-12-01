@@ -6,8 +6,8 @@
 - 项目根目录：`/Users/yzh/thesis/podcast_system`
 - 原始数据：`/Users/yzh/thesis/top_podcasts.csv`（软链到 `data/raw/top_podcasts.csv`）
 - 最近更新：2026-12-01
-- 当前阶段：**阶段 3 完成（G3/G4 通过），准备进入阶段 4（三方案推荐与盲评）**
-- 当前分支：`main`，最新提交 `b17ccd7`（阶段 3 产物 run_id `20261201-stage3-3809e04`）
+- 当前阶段：**阶段 4 推荐与盲评表已生成（等待人工评分）；指标代码已就绪**
+- 当前分支：`main`，HEAD `e79c7ea`（阶段 4 产物尚未提交，在 stage-3 run 目录 `20261201-stage3-3809e04` 下新增 `recommend/`、`eval/` 子目录）
 
 ---
 
@@ -265,10 +265,17 @@ artifacts/20261201-stage1-136d6ea/
 - [ ] 第 5 章初稿未写（本轮计划不含）。
 
 阶段 4（三方案推荐 + 盲评）：
-1. 计算候选池 N（三表示非零范数交集）。
-2. 按协议第 6 节抽 10 个种子，写 `seeds.csv` 与 SHA-256。
-3. 三方案 Top10，生成盲评表（最多 300 对）。
-4. 人工评分、指标计算、报告。
+
+- [x] 候选池 N = **59,183**（三表示零行均为 0，覆盖全部语料），写入 `recommend/candidates.json`。
+- [x] 10 个种子冻结：`recommend/seeds.csv`，SHA-256 `0bcecf1f…`。名次档 2/2/3/3，6 市场，6 个 LDA 主题；`random_state=20261201`。
+- [x] 三方案 Top10：`recommend/{A,B,C}_top10.csv`，各 10 种子 × 10 条。
+- [x] 盲评表 `eval/scoring_sheet.csv`：**297 对**（≤300）；试标表 `eval/trial_sheet.csv` 5 对；映射 `eval/pair_map.csv` 不发给评分人。
+- [x] 指标代码 `src/podcast/evaluate/metrics.py` + `scripts/evaluate.py`，已用合成评分端到端验证（产物已清理）。
+- [ ] **人工评分**：需先试评 5 对确认口径，再评 297 对；复核同学待定。
+- [ ] 评分回来后跑 `evaluate.py` 生成 `metrics.json` 与 `report.md`。
+
+阶段 4 的补充口径（未改协议正文）见 `docs/阶段4运行说明.md`。
+新增代码：`src/podcast/recommend/{pool,seeds,rank,sheet}.py`、`scripts/build_recommend.py`；测试 54 个，全量 87 个离线约 2 秒。
 
 之后：
 - 阶段 5：MySQL 查询层 + Flask API + Vue3 页面；
@@ -293,7 +300,8 @@ artifacts/20261201-stage1-136d6ea/
 - [ ] 人工评分复核同学尚未确定；W9（2027-01-26 前后）前确认。
 - [x] 主题数 K 已选：LDA=15、NMF=20，见 `artifacts/20261201-stage3-3809e04/models/selection.json`。
 - [ ] 第 5 章初稿未写；需另立任务。
-- [ ] 候选池大小 N 尚未计算；阶段 4 回填。
+- [x] 候选池大小 N 已计算：**59,183**，见 `recommend/candidates.json`。
+- [ ] 人工评分未开始；先试评 5 对（`eval/trial_sheet.csv`）对口径。
 - [ ] 前端尚未开始；阶段 5 再动。
 - [ ] 论文第 3、4 章文字尚未起草。
 - [ ] 附件 4 开题时间与附件 3 封面日期（2026-11-12）需一致；签字栏待签（与代码无关）。
