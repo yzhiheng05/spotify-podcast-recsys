@@ -3,6 +3,11 @@
 本科毕业设计项目。数据源为 Kaggle *Top Spotify Podcast Episodes (Daily Updated)*，
 研究窗口 2025-10-11 至 2026-07-27，六个英语市场：us / gb / ca / au / nz / ie。
 
+## 项目状态
+
+当前进度、已冻结数字、下一步任务与不能动的东西，见 **[PROGRESS.md](PROGRESS.md)**。
+新开对话请先读 `PROGRESS.md` 与 `docs/实验协议.md`。
+
 ## 环境
 
 - Python 3.12（`/opt/homebrew/bin/python3.12`）

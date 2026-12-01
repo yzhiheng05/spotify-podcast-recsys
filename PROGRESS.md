@@ -1,0 +1,268 @@
+# 项目进度与任务状态
+
+> 每次新开对话，先读本文件，再读 `docs/实验协议.md`，然后 `git status` / `git log --oneline -5`。
+> 本文件记录“做到哪、数字是多少、下一步做什么、哪些不能动”。论文数字以本文件引用的 artifacts 为准。
+
+- 项目根目录：`/Users/yzh/thesis/podcast_system`
+- 原始数据：`/Users/yzh/thesis/top_podcasts.csv`（软链到 `data/raw/top_podcasts.csv`）
+- 最近更新：2026-12-01
+- 当前阶段：**阶段 2 完成，准备进入阶段 3（文本建模与语料冻结）**
+- 当前分支：`main`，最新提交 `d68e758`
+
+---
+
+## 1. 课题与交付物
+
+题目：基于数据挖掘的 Spotify 播客分析与内容推荐系统设计。
+
+最终交付：
+1. 可运行的 Flask + Vue3 + ECharts + MySQL 原型系统；
+2. 一套可复查的 TF-IDF / LDA / NMF 三方案对比实验；
+3. 约 20,000 字中文毕业论文初稿（2027-03-16 前）。
+
+已确认分工与口径（2026-12-01）：
+- 助手实现全部代码并解释关键逻辑；学生运行、核对、理解、答辩。
+- 论文由助手起草，学生修改定稿。
+- 前端用最简单的 Vue3 + ECharts，不引入 Element Plus。
+- 候选池：**全窗口，不做时间过滤**（与开题报告一致）。
+- 不设随机候选对照基线；局限性中说明。
+- 人工评分复核同学尚未确定；W9 前确认，若无人则间隔一周本人复评 30% 并注明。
+
+---
+
+## 2. 环境与命令
+
+| 项 | 值 |
+|---|---|
+| Python | `.venv`，Python 3.12.16（不要用系统默认 3.15） |
+| MySQL | 26.10.0，Homebrew，已启动；库 `podcast_analysis`，用户 `podcast` |
+| Node | v26.13.1（前端尚未开始） |
+| 依赖 | `requirements.txt` + `requirements.lock.txt` |
+| 密钥 | `.env` 已被 git 忽略；`.env.example` 是模板 |
+
+常用命令（均在项目根目录）：
+
+```bash
+source .venv/bin/activate
+
+# 数据事实核对（只读）
+python -m src.podcast.facts --csv data/raw/top_podcasts.csv
+
+# 建库建表（幂等）
+python scripts/init_db.py
+
+# 全量入库（约 30 秒；幂等）
+python -m src.podcast.ingest --run-id <run_id>
+
+# 榜单分析
+python scripts/analyze.py --run-id <run_id>
+
+# 第 4 章图表
+python scripts/make_figures.py --run-id <run_id>
+
+# 最小竖切
+python scripts/smoke_tfidf.py --run-id <run_id>
+```
+
+---
+
+## 3. 已验收的数字（冻结口径）
+
+### 3.1 数据事实（run_id `20261201-211247-03902ee`）
+
+| 项 | 值 |
+|---|---:|
+| 原始记录 | 1,377,200 |
+| 市场 / 日期 | 22 / 313（2024-09-02 至 2026-07-27） |
+| 研究窗口 | 2025-10-11 至 2026-07-27，290 个日历日 |
+| 有效日期 | 260；缺档 30 天 |
+| 六市场榜单记录 | 312,000 |
+| 去重单集 | 62,270 |
+| 节目（showUri） | 1,980 |
+| 节目名（show.name） | 2,056（部分 feed 窗口内改名） |
+| 宽口径英文单集 | 60,701 |
+| 严格 `['en']` | 47,595 |
+| 地区变体 | 13,106 |
+| 可推荐单集 | 59,183 |
+| 清洗后简介为空 | 2,588 |
+| 模板句类型 | 296 |
+| 版本冲突行 | 1,062（标题 340 + 简介 722） |
+
+必须记住的口径说明：
+- 文件物理行数 1,377,238，比 CSV 记录多 38 行，原因是简介含换行；以 CSV 解析记录 1,377,200 为准。
+- 开题报告写英文 60,700，实测宽口径 60,701，差 1 条；论文以 60,701 为准并加注。
+- 缺档 30 天：2025-11-16、11-27、12-23，2026-02-19，2026-03-30 至 04-18 连续 20 天，05-04、05-11 至 05-13、06-26、07-26。
+
+### 3.2 入库校验（run_id `20261201-stage1-136d6ea`）
+
+| 表 | 行数 |
+|---|---:|
+| `shows` | 1,980 |
+| `episodes` | 62,270 |
+| `chart_entries` | 312,000 |
+
+- 每个市场每日恰好 200 条，260 个日期无例外。
+- 连续跑两次 ingest，三张表行数不变（幂等）。
+- 全量 TF-IDF 竖切 Top10 可解释（种子 “The fatal ICE shooting, explained” → 跨节目的 ICE/移民/抗议单集）。
+
+### 3.3 榜单分析（G2 通过）
+
+| 指标 | 结果 |
+|---|---|
+| 同日重叠平均 Jaccard | 0.217 |
+| 最高市场对 | us–ca 0.513、au–nz 0.424、gb–ie 0.341 |
+| 最低市场对 | us–ie 0.082、us–gb 0.094 |
+| HHI（市场-日算再平均） | au 87.8、ca 83.9、gb 83.5、ie 86.7、nz 88.7、us 88.1 |
+| HHI（全窗口累计） | au 64.2、ca 63.4、gb 63.6、ie 64.8、nz 67.3、us 68.9 |
+| CR10（市场-日均值） | 15.0% |
+| 单集在榜天数中位数 | 2 天 |
+| 只出现 1 天的单集 | 40.07% |
+| 在榜 ≥7 天 / ≥30 天 | 8.81% / 0.04% |
+| 最长在榜天数 / 最长连续段 | 152 天 / 50 天 |
+| 时长中位数 | 唯一单集 46.2 分钟；榜单行 57.1 分钟 |
+| 排名变化 | 前一日缺档 12,000 行记 UNKNOWN_GAP；NEW 中 497 行是重新上榜 |
+
+两个易错点：
+1. HHI 有两种分母：市场-日均值（83–89）与全窗口累计（63–69）。论文第 4 章必须写明用的是哪一种。
+2. 时长有两个分母：榜单行会被长节目重复计入，所以 57.1 分钟高于唯一单集 46.2 分钟。
+
+---
+
+## 4. 已完成的文件
+
+```
+podcast_system/
+├── PROGRESS.md                  # 本文件
+├── CLAUDE.md                    # 新对话入口指令
+├── README.md
+├── requirements.txt / requirements.lock.txt
+├── .env / .env.example
+├── docs/
+│   ├── 数据事实清单.md           # G0 产物
+│   └── 实验协议.md               # v1，已写入确认口径
+├── src/podcast/
+│   ├── config.py                # 窗口、市场、随机种子、run_id
+│   ├── facts.py                 # 数据事实核对
+│   ├── db.py                    # MySQL 连接
+│   ├── schema.sql               # 8 张表
+│   ├── ingest.py                # 清洗、去重、入库、冲突导出
+│   ├── text/clean.py            # HTML/URL/广告模板/频次去模板
+│   └── analysis/core.py         # 重叠、集中度、在榜段、时长、排名变化
+├── scripts/
+│   ├── init_db.py
+│   ├── analyze.py
+│   ├── make_figures.py
+│   └── smoke_tfidf.py
+└── data/processed/
+    ├── episodes_clean.parquet   # 62,270 单集，含 model_text
+    └── version_conflicts.csv
+```
+
+运行产物（不入 git）：
+
+```
+artifacts/20261201-211247-03902ee/facts.json
+artifacts/20261201-stage1-136d6ea/
+├── ingest_report.json
+├── smoke/top10.json
+├── analysis/
+│   ├── overlap_pairs.csv / overlap_summary.csv / overlap_summary.json
+│   ├── concentration_by_market.csv / concentration_by_date.csv
+│   ├── top_shows_by_market.csv
+│   ├── episode_market_history.csv / episode_history.csv
+│   ├── duration_by_market.csv / duration_summary.json
+│   ├── rank_move_by_market.csv / rank_move_summary.json
+│   └── analysis_summary.json
+└── figures/
+    ├── fig4_1_overlap_heatmap.png
+    ├── fig4_2_overlap_timeseries.png   # 缺档处折线断开
+    ├── fig4_3_concentration.png
+    ├── fig4_4_observable_days.png
+    ├── fig4_5_duration.png
+    └── fig4_6_rank_move.png
+```
+
+---
+
+## 5. 实验协议要点（已冻结）
+
+完整版见 `docs/实验协议.md`，此处只列最关键的：
+
+1. 六市场、窗口 2025-10-11 至 2026-07-27；缺档不插值、不补零。
+2. 单集目录按 `episodeUri` 取窗口内最晚日期；同日按市场代码字典序取最后一条；文本取最晚非空值；冲突留痕。
+3. 英文口径：任一标签为 `en` 或 `en-*`；宽口径 60,701。
+4. 文本清洗：HTML、URL、裸域名、广告/订阅/社交/求好评模板句；频次 ≥50 的重复句删除；建模文本 = 标题 + 清洗后简介。
+5. 三方案：A = TF-IDF 词项；B = LDA 主题向量；C = NMF 主题向量；同一词表、同一候选池、余弦排序、Top10。
+6. 候选池：全窗口可推荐单集；排除种子本身、同 `showUri`、标题规范化重复；**不做时间过滤**。
+7. 种子：10 个，按名次分层（1–20 / 21–50 / 51–100 / 101–200），覆盖 ≥4 市场、≥5 主题；固定 `random_state=20261201`。
+8. 盲评：每种子合并三方案 Top10 去重，最多 30 对；10 个种子 ≤300 对；0/1/2 三档；隐藏方案与排名。
+9. 指标：P@10、池内 NDCG@10（增益 2^rel−1）、覆盖率、列表内多样性；同时报 0/1/2 计数分布与均值。
+10. 冻结：协议 SHA-256、语料 SHA-256、种子/候选池 SHA-256；论文数字只来自同一 run_id。
+
+---
+
+## 6. 下一步（阶段 3：文本建模与语料冻结）
+
+目标：把 `episodes_clean.parquet` 中的 `model_text` 变成三种表示，选定 LDA/NMF 的 K，冻结语料。
+
+具体任务：
+1. 读取 59,183 条 `is_recommendable=1` 的单集，固定文档顺序，写 `doc_ids.json`。
+2. 构建 Count 矩阵与 TF-IDF 矩阵（`min_df=2`、`max_df=0.5`、`sublinear_tf=True`、L2、unigram），保存 `.npz` 与词表。
+3. LDA：K ∈ {5,10,15,20,25,30} 扫描，记录困惑度、主题一致性（c_v 或 NPMI）、代表单集；选 K。
+4. NMF：同一 K 网格，记录重构误差、主题一致性、代表单集；选 K。
+5. 导出 `topic_terms.csv`、`episode_topics.npy`、模型文件、`k_selection.csv`。
+6. 语料冻结：写 `corpus.parquet` 与 SHA-256，之后清洗规则不再改。
+7. 写第 5 章初稿（方法、参数选择、主题解释、局限）。
+
+验收门 G3/G4：
+- TF-IDF 行数 = 59,183，行范数为 1；
+- LDA theta 行和为 1；NMF W/H 非负；
+- K 的选择有扫描曲线与解释依据；
+- 不直接比较困惑度与重构误差；
+- 主题名只由高权重词与代表单集给出。
+
+之后：
+- 阶段 4：三方案推荐 + 盲评表 + 人工评分；
+- 阶段 5：MySQL 查询层 + Flask API + Vue3 页面；
+- 阶段 6：论文合稿、格式、数字核对。
+
+---
+
+## 7. 不能动的东西
+
+1. **不要改已冻结的数字**：260 / 312,000 / 62,270 / 1,980 / 60,701 / 59,183。论文引用这些数字时，必须能追溯到 `artifacts/<run_id>/`。
+2. **不要覆盖旧 run_id 的产物**：新实验新建 run_id；旧 run 保留。
+3. **不要在不改协议的情况下改清洗规则、词表参数、K、种子、评分口径**；任何改动先更新 `docs/实验协议.md` 并新建 run_id。
+4. **不要把 `.env`、原始 CSV、`artifacts/` 提交到 git**。
+5. **不要在结果章节写“显著优于”**：样本只有 10 个种子，结论限定在抽样范围。
+6. **不要把榜单名次当播放量**，不要写“最受欢迎”“播放最多”。
+7. **不要把模型主题当人工题材标签**；主题名只由高权重词与代表单集给出。
+
+---
+
+## 8. 已知问题与待确认
+
+- [ ] 人工评分复核同学尚未确定；W9（2027-01-26 前后）前确认。
+- [ ] 第 5 章主题数 K 尚未选；阶段 3 完成后回填本文件。
+- [ ] 候选池大小 N 尚未计算；阶段 4 回填。
+- [ ] 前端尚未开始；阶段 5 再动。
+- [ ] 论文第 3、4 章文字尚未起草；可在阶段 3 并行写。
+- [ ] 附件 4 开题时间与附件 3 封面日期（2026-11-12）需一致；签字栏待签（与代码无关）。
+
+---
+
+## 9. 新对话的恢复步骤
+
+1. 读本文件（`PROGRESS.md`）。
+2. 读 `docs/实验协议.md`，确认口径没有变。
+3. 运行：
+
+```bash
+cd /Users/yzh/thesis/podcast_system
+git status
+git log --oneline -5
+brew services list | grep mysql
+```
+
+4. 如果 MySQL 未启动：`brew services start mysql`。
+5. 从第 6 节“下一步”继续；不要重跑已完成阶段，除非明确要新建 run_id。
