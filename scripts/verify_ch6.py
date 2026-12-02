@@ -59,12 +59,12 @@ def main() -> None:
 
     # ---------- 1. 表格完整性 ----------
     expected_tables = {
-        "表6-1": table_6_1(seeds, corpus),
-        "表6-2": table_6_2(stability),
-        "表6-3": table_6_3(metrics),
-        "表6-4": table_per_seed(metrics, seeds, "p10"),
-        "表6-5": table_per_seed(metrics, seeds, "ndcg"),
-        "表6-6": table_6_6(seeds, tops_b, pair_map, scores, theta, topic_terms, corpus),
+        "表23": table_6_1(seeds, corpus),
+        "表24": table_6_2(stability),
+        "表25": table_6_3(metrics),
+        "表26": table_per_seed(metrics, seeds, "p10"),
+        "表27": table_per_seed(metrics, seeds, "ndcg"),
+        "表28": table_6_6(seeds, tops_b, pair_map, scores, theta, topic_terms, corpus),
     }
     for name, block in expected_tables.items():
         checks += 1

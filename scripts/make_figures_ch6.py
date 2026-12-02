@@ -1,7 +1,7 @@
 """生成论文第 6 章图表（英文坐标轴，中文图注在论文中写）。
 
-图6-1 三方案逐种子 NDCG@10 分组柱状图
-图6-2 主题对齐与强相关的断裂（左：各方案 rel=2 占比；右：B 方案按 LDA 主题的均分与 2 分计数）
+图12 三方案逐种子 NDCG@10 分组柱状图
+图13 主题对齐与强相关的断裂（左：各方案 rel=2 占比；右：B 方案按 LDA 主题的均分与 2 分计数）
 
 用法：
     .venv/bin/python scripts/make_figures_ch6.py --run-id 20261201-stage3-3809e04
@@ -51,7 +51,7 @@ def save(fig, path: Path) -> None:
 
 
 def per_seed_ndcg(metrics: dict, seeds: pd.DataFrame, out: Path) -> None:
-    """图6-1：逐种子 NDCG@10 分组柱状图，按名次档分组。"""
+    """图12：逐种子 NDCG@10 分组柱状图，按名次档分组。"""
     per_seed = pd.DataFrame(metrics["per_seed"])
     pivot = per_seed.pivot(index="seed_id", columns="scheme", values="ndcg")
     tier_of = dict(zip(seeds["seed_id"], seeds["rank_tier"]))
@@ -112,7 +112,7 @@ def topic_breakdown(
     corpus: pd.DataFrame,
     out: Path,
 ) -> None:
-    """图6-2：左=各方案 rel=2 占比；右=B 方案按 LDA 主导主题的均分与 2 分计数。"""
+    """图13：左=各方案 rel=2 占比；右=B 方案按 LDA 主导主题的均分与 2 分计数。"""
     rel_by_pair = dict(zip(scores["pair_id"], scores["rel"].astype(int)))
     uri_to_doc = dict(zip(corpus["episode_uri"], corpus["doc_id"].astype(int)))
     seed_doc = {

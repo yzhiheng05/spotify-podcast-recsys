@@ -88,7 +88,7 @@ def main() -> None:
     checks += 1
     table_3_1_rows = sum(1 for line in blocks["{{TABLE_3_1}}"].splitlines() if line.startswith("| `"))
     if table_3_1_rows != 16:
-        failures.append(f"表3-1：应有 16 个字段行，实际 {table_3_1_rows}")
+        failures.append(f"表3：应有 16 个字段行，实际 {table_3_1_rows}")
 
     # ---------- 2. 正文数字断言 ----------
     overall = facts["overall"]
@@ -199,10 +199,10 @@ def main() -> None:
             failures.append(f"缺少图片：{path}")
         elif path.stat().st_size < 10_000:
             failures.append(f"图片过小：{path}（{path.stat().st_size} B）")
-    expect("图3-1 引用", "figures/fig3_1_coverage.png")
-    expect("图3-2 引用", "figures/fig3_2_text_length.png")
-    expect("图3-1 图题", "图3-1 六个市场在研究窗口内的数据覆盖与缺档")
-    expect("图3-2 图题", "图3-2 清洗前后的简介长度与建模文本词项数")
+    expect("图2 引用", "figures/fig3_1_coverage.png")
+    expect("图3 引用", "figures/fig3_2_text_length.png")
+    expect("图2 图题", "图2 六个市场在研究窗口内的数据覆盖与缺档")
+    expect("图3 图题", "图3 清洗前后的简介长度与建模文本词项数")
 
     meta_path = facts_dir / "figures" / "figures_ch3.json"
     checks += 1

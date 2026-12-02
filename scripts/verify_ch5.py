@@ -44,10 +44,10 @@ def main() -> None:
 
     # ---------- 1. 表格完整性 ----------
     for name, block in {
-        "表5-2": table_5_2(stats),
-        "表5-3": table_5_3(k),
-        "表5-4": table_topics(summary, "lda"),
-        "表5-5": table_topics(summary, "nmf"),
+        "表19": table_5_2(stats),
+        "表20": table_5_3(k),
+        "表21": table_topics(summary, "lda"),
+        "表22": table_topics(summary, "nmf"),
     }.items():
         checks += 1
         if block not in text:

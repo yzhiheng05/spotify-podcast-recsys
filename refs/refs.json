@@ -2,7 +2,7 @@
   "entries": [
     {
       "citation_note": null,
-      "gbt_body": "范明献,王璟璇.书业播客的用户画像、使用行为及其动机——基于深度访谈与问卷调查的分析[J].中国编辑,2024,(12):52-59.",
+      "gbt_body": "范明献，王璟璇．书业播客的用户画像、使用行为及其动机——基于深度访谈与问卷调查的分析[J]．中国编辑，2024，（12）：52～59.",
       "is_foreign": false,
       "is_recent": true,
       "key": "bookpodcast2024",
@@ -23,7 +23,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "胡心睿.“耳朵经济”复兴背景下人的主体性回归趋向研究——基于中文播客听众的收听行为分析[J].新媒体研究,2024,10(08):78-82.",
+      "gbt_body": "胡心睿．“耳朵经济”复兴背景下人的主体性回归趋向研究——基于中文播客听众的收听行为分析[J]．新媒体研究，2024，10（08）：78～82.",
       "is_foreign": false,
       "is_recent": true,
       "key": "earphone2024",
@@ -44,7 +44,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Salton G, Buckley C. Term-weighting approaches in automatic text retrieval[J]. Information Processing & Management, 1988, 24(5): 513-523.",
+      "gbt_body": "Salton G, Buckley C. Term-weighting approaches in automatic text retrieval[J]. Information Processing & Management, 1988, 24(5): 513～523.",
       "is_foreign": true,
       "is_recent": false,
       "key": "salton1988",
@@ -65,7 +65,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Blei D M, Ng A Y, Jordan M I. Latent Dirichlet allocation[J]. Journal of Machine Learning Research, 2003, 3: 993-1022.",
+      "gbt_body": "Blei D M, Ng A Y, Jordan M I. Latent Dirichlet allocation[J]. Journal of Machine Learning Research, 2003, 3: 993～1022.",
       "is_foreign": true,
       "is_recent": false,
       "key": "lda2003",
@@ -86,7 +86,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Lee D D, Seung H S. Learning the parts of objects by non-negative matrix factorization[J]. Nature, 1999, 401(6755): 788-791.",
+      "gbt_body": "Lee D D, Seung H S. Learning the parts of objects by non-negative matrix factorization[J]. Nature, 1999, 401(6755): 788～791.",
       "is_foreign": true,
       "is_recent": false,
       "key": "nmf1999",
@@ -128,7 +128,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Sarwar B, Karypis G, Konstan J, et al. Item-based collaborative filtering recommendation algorithms[C]//Proceedings of the 10th International Conference on World Wide Web. New York: ACM, 2001: 285-295.",
+      "gbt_body": "Sarwar B, Karypis G, Konstan J, et al. Item-based collaborative filtering recommendation algorithms[C]. Proceedings of the 10th International Conference on World Wide Web. New York: ACM, 2001: 285～295.",
       "is_foreign": true,
       "is_recent": false,
       "key": "sarwar2001",
@@ -170,7 +170,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Tian Y, Aziz M, Wang A, et al. Structural podcast content modeling with generalizability[C]//Companion Proceedings of the ACM Web Conference 2024. New York: ACM, 2024: 710-713.",
+      "gbt_body": "Tian Y, Aziz M, Wang A, et al. Structural podcast content modeling with generalizability[C]. Companion Proceedings of the ACM Web Conference 2024. New York: ACM, 2024: 710～713.",
       "is_foreign": true,
       "is_recent": true,
       "key": "tian2024",
@@ -191,7 +191,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Raharjo M M, Arifin F. Machine learning system implementation of education podcast recommendations on Spotify applications using content-based filtering and TF-IDF[J]. ELINVO (Electronics, Informatics, and Vocational Education), 2024, 8(2): 221-230.",
+      "gbt_body": "Raharjo M M, Arifin F. Machine learning system implementation of education podcast recommendations on Spotify applications using content-based filtering and TF-IDF[J]. ELINVO (Electronics, Informatics, and Vocational Education), 2024, 8(2): 221～230.",
       "is_foreign": true,
       "is_recent": true,
       "key": "raharjo2024",
@@ -212,7 +212,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Bangde Y P, Saini N. Multi-view ensemble clustering-based podcast recommendation in Indian regional setting[C]//Pattern Recognition: 27th International Conference, ICPR 2024, Proceedings, Part I. Lecture Notes in Computer Science, vol 15301. Cham: Springer, 2025: 184-200. DOI: 10.1007/978-3-031-78107-0_12.",
+      "gbt_body": "Bangde Y P, Saini N. Multi-view ensemble clustering-based podcast recommendation in Indian regional setting[C]. Pattern Recognition: 27th International Conference, ICPR 2024, Proceedings, Part I. Lecture Notes in Computer Science, vol 15301. Cham: Springer, 2025: 184～200. DOI: 10.1007/978-3-031-78107-0_12.",
       "is_foreign": true,
       "is_recent": true,
       "key": "bangde2025",
@@ -233,7 +233,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "刘天航,杨晓雪,周慧,等.基于图神经网络的协同过滤推荐算法综述[J].集成技术,2024,13(04):1-15.",
+      "gbt_body": "刘天航，杨晓雪，周慧，等．基于图神经网络的协同过滤推荐算法综述[J]．集成技术，2024，13（04）：1～15.",
       "is_foreign": false,
       "is_recent": true,
       "key": "gnncf2024",
@@ -254,7 +254,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "王慧欣,童向荣.融合知识图谱的推荐系统研究进展[J].浙江大学学报(工学版),2023,57(08):1527-1540.",
+      "gbt_body": "王慧欣，童向荣．融合知识图谱的推荐系统研究进展[J]．浙江大学学报（工学版），2023，57（08）：1527～1540.",
       "is_foreign": false,
       "is_recent": true,
       "key": "kgrec2023",
@@ -275,7 +275,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "暴琳,朱志宇,孙晓燕,等.面向多源异构数据的个性化搜索和推荐算法综述[J].控制理论与应用,2024,41(02):189-209.",
+      "gbt_body": "暴琳，朱志宇，孙晓燕，等．面向多源异构数据的个性化搜索和推荐算法综述[J]．控制理论与应用，2024，41（02）：189～209.",
       "is_foreign": false,
       "is_recent": true,
       "key": "multisource2024",
@@ -296,7 +296,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "陆佳炜,赵伟,张元鸣,等.基于TWE-NMF主题模型的Mashup服务聚类方法[J].软件学报,2023,34(06):2727-2748.",
+      "gbt_body": "陆佳炜，赵伟，张元鸣，等．基于TWE-NMF主题模型的Mashup服务聚类方法[J]．软件学报，2023，34（06）：2727～2748.",
       "is_foreign": false,
       "is_recent": true,
       "key": "twenmf2023",
@@ -338,7 +338,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Qiang J, Qian Z, Li Y, et al. Short text topic modeling techniques, applications, and performance: a survey[J]. IEEE Transactions on Knowledge and Data Engineering, 2022, 34(3): 1427-1445.",
+      "gbt_body": "Qiang J, Qian Z, Li Y, et al. Short text topic modeling techniques, applications, and performance: a survey[J]. IEEE Transactions on Knowledge and Data Engineering, 2022, 34(3): 1427～1445.",
       "is_foreign": true,
       "is_recent": true,
       "key": "qiang2022",
@@ -359,7 +359,7 @@
     },
     {
       "citation_note": null,
-      "gbt_body": "Järvelin K, Kekäläinen J. Cumulated gain-based evaluation of IR techniques[J]. ACM Transactions on Information Systems, 2002, 20(4): 422-446.",
+      "gbt_body": "Järvelin K, Kekäläinen J. Cumulated gain-based evaluation of IR techniques[J]. ACM Transactions on Information Systems, 2002, 20(4): 422～446.",
       "is_foreign": true,
       "is_recent": false,
       "key": "jarvelin2002",
@@ -384,7 +384,7 @@
       "citation_note": "1.2.3, 1.3.1",
       "container": "Proceedings of the 8th ACM International Conference on Web Search and Data Mining",
       "doi": "10.1145/2684822.2685324",
-      "gbt_body": "Röder M, Both A, Hinneburg A. Exploring the space of topic coherence measures[C]//Proceedings of the 8th ACM International Conference on Web Search and Data Mining. New York: ACM, 2015: 399-408. DOI: 10.1145/2684822.2685324.",
+      "gbt_body": "Röder M, Both A, Hinneburg A. Exploring the space of topic coherence measures[C]. Proceedings of the 8th ACM International Conference on Web Search and Data Mining. New York: ACM, 2015: 399～408. DOI: 10.1145/2684822.2685324.",
       "is_foreign": true,
       "is_recent": false,
       "issue": null,
@@ -416,7 +416,7 @@
       "citation_note": "1.2.3, 1.3.1, 1.4",
       "container": "Educational and Psychological Measurement",
       "doi": "10.1177/001316446002000104",
-      "gbt_body": "Cohen J. A coefficient of agreement for nominal scales[J]. Educational and Psychological Measurement, 1960, 20(1): 37-46. DOI: 10.1177/001316446002000104.",
+      "gbt_body": "Cohen J. A coefficient of agreement for nominal scales[J]. Educational and Psychological Measurement, 1960, 20(1): 37～46. DOI: 10.1177/001316446002000104.",
       "is_foreign": true,
       "is_recent": false,
       "issue": "1",
@@ -448,7 +448,7 @@
       "citation_note": "1.2.3, 1.3.1, 1.4",
       "container": "Biometrics",
       "doi": "10.2307/2529310",
-      "gbt_body": "Landis J R, Koch G G. The measurement of observer agreement for categorical data[J]. Biometrics, 1977, 33(1): 159-174. DOI: 10.2307/2529310.",
+      "gbt_body": "Landis J R, Koch G G. The measurement of observer agreement for categorical data[J]. Biometrics, 1977, 33(1): 159～174. DOI: 10.2307/2529310.",
       "is_foreign": true,
       "is_recent": false,
       "issue": "1",
@@ -480,7 +480,7 @@
       "citation_note": "1.1.2, 1.3.1",
       "container": "Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining",
       "doi": null,
-      "gbt_body": "Wirth R, Hipp J. CRISP-DM: Towards a standard process model for data mining[C]//Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining. London: Practical Application Company, 2000: 29-39.",
+      "gbt_body": "Wirth R, Hipp J. CRISP-DM: Towards a standard process model for data mining[C]. Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining. London: Practical Application Company, 2000: 29～39.",
       "is_foreign": true,
       "is_recent": false,
       "issue": null,
@@ -512,7 +512,7 @@
       "citation_note": "1.1.1, 1.1.2, 1.2.1, 1.2.2, 1.2.3",
       "container": "Pattern Recognition Letters",
       "doi": "10.1016/j.patrec.2023.06.007",
-      "gbt_body": "Rashid J, Kim J, Hussain A, et al. WETM: A word embedding-based topic model with modified collapsed Gibbs sampling for short text[J]. Pattern Recognition Letters, 2023, 172: 158-164. DOI: 10.1016/j.patrec.2023.06.007.",
+      "gbt_body": "Rashid J, Kim J, Hussain A, et al. WETM: A word embedding-based topic model with modified collapsed Gibbs sampling for short text[J]. Pattern Recognition Letters, 2023, 172: 158～164. DOI: 10.1016/j.patrec.2023.06.007.",
       "is_foreign": true,
       "is_recent": true,
       "issue": null,

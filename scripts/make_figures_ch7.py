@@ -1,4 +1,4 @@
-"""生成第 7 章图7-1：系统总体架构图（图内英文，图题在论文中写）。
+"""生成第 7 章图14：系统总体架构图（图内英文，图题在论文中写）。
 
 复用第 1 章技术路线图的 matplotlib 画法（FancyBboxPatch + FancyArrowPatch），
 但改为三层横向布局：浏览器 / Flask API / MySQL，另加冻结 artifacts 的装载链路。

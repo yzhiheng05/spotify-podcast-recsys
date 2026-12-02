@@ -6,7 +6,7 @@
 - 项目根目录：`/Users/yzh/thesis/podcast_system`
 - 原始数据：`/Users/yzh/thesis/top_podcasts.csv`（软链到 `data/raw/top_podcasts.csv`）
 - 最近更新：2026-12-02
-- 当前阶段：**阶段 0–5 已完成；第 1–8 章正文初稿完成；摘要、目录、参考文献著录与合稿待做**
+- 当前阶段：**阶段 0–5 已完成；第 1–8 章正文初稿完成；摘要、图表连续编号与参考文献著录已完成；目录与合稿待做**
 - 当前分支：`main`；阶段 5 在 worktree 分支 `worktree-stage5-system` 开发，提交见 `git log`
 
 ---
@@ -52,7 +52,7 @@
 |---|---|
 | Python | `.venv`，Python 3.12.16（不要用系统默认 3.15） |
 | MySQL | 26.10.0，Homebrew，已启动；库 `podcast_analysis`，用户 `podcast` |
-| Node | v26.13.1（前端尚未开始） |
+| Node | v26.13.1（阶段 5 前端已完成） |
 | 依赖 | `requirements.txt` + `requirements.lock.txt` |
 | 密钥 | `.env` 已被 git 忽略；`.env.example` 是模板 |
 
@@ -403,8 +403,14 @@ artifacts/20261201-stage1-136d6ea/
 - [x] `refs/citation_order.json` 仅追加第 8 章模板哈希与汇总 hash；`verify_refs.py --frozen --strict` 103 项通过，23 条文献编号不变。
 - [x] 未改 `docs/实验协议.md`，未改任何冻结数字，未重跑实验，未读取 `scores_student.csv` / `scores_reviewer.csv`。
 
+### 摘要、图表编号与参考文献著录（2026-12-02）
+
+- [x] **中英文摘要**：`thesis/摘要.md`。中文正文 409 个汉字，英文 304 词；关键词各 5 个。数字与第 6/7 章一致，未新增结论；B 与 C 的相对次序不作判断。
+- [x] **图表全文连续编号**：按学校规范改为全文连续编号，共 18 张图、35 张表。旧→新映射见 `docs/图表编号映射.md`；模板、生成稿与 `verify_ch*.py` 已同步更新。第 1–8 章校验全部通过（56/58/87/140/38/30/87/119 项）。
+- [x] **参考文献标点**：`build_refs.py` 增加 `format_school()`，在 `--build-pool` 时把中文条目字段分隔改为全角 `．，：（）`、页码范围改为 `～`；外文条目保留半角标点，仅页码范围改为 `～`；论文集 `[C]//` 改为 `[C].`。`refs.json`、`citation_order.json` 与 `thesis/参考文献.md` 已重建；`verify_refs.py --frozen --strict` 103 项通过。
+
 之后：
-- 阶段 7：摘要、目录、参考文献著录与论文合稿格式。
+- 阶段 7：目录与论文合稿格式（摘要、图表连续编号、参考文献著录已完成）。
 - 阶段 8：全文数字核对、图表编号与格式审查。
 
 ---
@@ -437,7 +443,7 @@ artifacts/20261201-stage1-136d6ea/
 - [x] 第 2 章（关键技术概述）初稿完成（2026-12-02），9 节 2 表，`verify_ch2.py` 58 项通过。
 - [x] 第 7 章《系统实现与测试》初稿完成（2026-12-02）：9 节 7 表 5 图，`verify_ch7.py` 87 项通过；测试证据见 `thesis/ch7_evidence.json`。
 - [x] 第 8 章《总结与展望》初稿完成（2026-12-02）：5 节、3,601 中文字符、无表无图无新增引用；`verify_ch8.py` 119 项、`verify_refs.py --frozen --strict` 103 项通过。
-- [ ] 摘要、目录、参考文献著录与论文合稿待做。
+- [x] 中英文摘要、图表全文连续编号、参考文献著录标点已完成；目录与合稿待做。
 - [ ] 附件 4 开题时间与附件 3 封面日期（2026-11-12）需一致；签字栏待签（与代码无关）。
 
 ---

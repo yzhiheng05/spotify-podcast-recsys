@@ -43,8 +43,8 @@ REQUIRED = [
     "0/1/2",
     "2^rel",
     "c_v",
-    "表2-1",
-    "表2-2",
+    "表1",
+    "表2",
 ]
 
 FORBIDDEN_VALUES = [
@@ -123,12 +123,12 @@ def main() -> int:
     citations = re.findall(r"<sup>\[[0-9,\-]+\]</sup>", text)
     expect(f"上标引用数量过少：{len(citations)}", len(citations) >= 8)
 
-    table_2_1 = table_lines(text, "表2-1 本文使用的推荐评价指标")
-    table_2_2 = table_lines(text, "表2-2 系统技术栈")
-    expect("表2-1 行数不足", len(table_2_1) >= 6)
-    expect("表2-1 列数不是 4", all(len(line.split("|")) == 6 for line in table_2_1))
-    expect("表2-2 行数不足", len(table_2_2) >= 7)
-    expect("表2-2 列数不是 3", all(len(line.split("|")) == 5 for line in table_2_2))
+    table_2_1 = table_lines(text, "表1 本文使用的推荐评价指标")
+    table_2_2 = table_lines(text, "表2 系统技术栈")
+    expect("表1 行数不足", len(table_2_1) >= 6)
+    expect("表1 列数不是 4", all(len(line.split("|")) == 6 for line in table_2_1))
+    expect("表2 行数不足", len(table_2_2) >= 7)
+    expect("表2 列数不是 3", all(len(line.split("|")) == 5 for line in table_2_2))
 
     print(f"中文字符数：{count}")
     print(f"检查项 {checks} 个，失败 {len(failures)} 个")

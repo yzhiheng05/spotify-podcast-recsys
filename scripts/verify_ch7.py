@@ -46,11 +46,11 @@ FORBIDDEN_PHRASES = (
     "精准",
 )
 CAPTIONS = {
-    "fig7_1_system_architecture.png": "图7-1 系统总体架构与数据流",
-    "fig7_2_overview_page.png": "图7-2 系统总览页",
-    "fig7_3_markets_page.png": "图7-3 市场对比页",
-    "fig7_4_episode_similar_page.png": "图7-4 冻结种子单集页与相似推荐",
-    "fig7_5_evaluation_page.png": "图7-5 实验评测页",
+    "fig7_1_system_architecture.png": "图14 系统总体架构与数据流",
+    "fig7_2_overview_page.png": "图15 系统总览页",
+    "fig7_3_markets_page.png": "图16 市场对比页",
+    "fig7_4_episode_similar_page.png": "图17 冻结种子单集页与相似推荐",
+    "fig7_5_evaluation_page.png": "图18 实验评测页",
 }
 
 
@@ -141,7 +141,8 @@ def main(argv: list[str] | None = None) -> int:
         expect(f"7.{section} 标题", f"## 7.{section} ")
     expect_absent("不应出现第 6 章标题", "## 6.")
     for table in range(1, 8):
-        expect(f"表7-{table} 标题", f"表7-{table} ")
+        # 全文连续编号：第 7 章表 1–7 对应表 29–35
+        expect(f"表{28 + table} 标题", f"表{28 + table} ")
     checks += 1
     if len(re.findall(r"^### 7\.", text, flags=re.M)) != 15:
         failures.append("三级标题数量不为 15")

@@ -60,10 +60,10 @@ def main() -> int:
     print(f"已生成 {OUTPUT}")
     print(f"  引用 {len(order)} 条；样式 {args.style}")
     if not FIGURE.is_file():
-        raise SystemExit(f"缺少图1-1：{FIGURE}；先运行 make_figures_ch1.py")
+        raise SystemExit(f"缺少图1：{FIGURE}；先运行 make_figures_ch1.py")
     if FIGURE.stat().st_size < 50_000:
-        raise SystemExit(f"图1-1 过小：{FIGURE}（{FIGURE.stat().st_size} B）")
-    print(f"  图1-1 -> {FIGURE.relative_to(PROJECT_ROOT)}")
+        raise SystemExit(f"图1 过小：{FIGURE}（{FIGURE.stat().st_size} B）")
+    print(f"  图1 -> {FIGURE.relative_to(PROJECT_ROOT)}")
     return 0
 
 

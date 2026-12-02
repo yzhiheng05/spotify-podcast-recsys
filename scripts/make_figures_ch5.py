@@ -1,7 +1,7 @@
 """生成论文第 5 章图表（英文坐标轴，中文图注在论文中写）。
 
-图5-1 主题数扫描：左 LDA（困惑度 + c_v 一致性），右 NMF（重构误差 + c_v 一致性）
-图5-2 主题规模分布：LDA 15 个主题与 NMF 20 个主题的文档占比
+图10 主题数扫描：左 LDA（困惑度 + c_v 一致性），右 NMF（重构误差 + c_v 一致性）
+图11 主题规模分布：LDA 15 个主题与 NMF 20 个主题的文档占比
 
 用法：
     .venv/bin/python scripts/make_figures_ch5.py --run-id 20261201-stage3-3809e04
@@ -49,7 +49,7 @@ def save(fig, path: Path) -> None:
 
 
 def k_scan(k: pd.DataFrame, out: Path) -> None:
-    """图5-1：K 扫描曲线，双纵轴；竖虚线标出选定 K。"""
+    """图10：K 扫描曲线，双纵轴；竖虚线标出选定 K。"""
     lda = k[k["model"] == "lda"].sort_values("k")
     nmf = k[k["model"] == "nmf"].sort_values("k")
 
@@ -99,7 +99,7 @@ def k_scan(k: pd.DataFrame, out: Path) -> None:
 
 
 def topic_shares(summary: pd.DataFrame, out: Path) -> None:
-    """图5-2：各主题的文档占比（按占比降序）。"""
+    """图11：各主题的文档占比（按占比降序）。"""
     lda = summary[summary["model"] == "lda"].sort_values("doc_share", ascending=False)
     nmf = summary[summary["model"] == "nmf"].sort_values("doc_share", ascending=False)
 

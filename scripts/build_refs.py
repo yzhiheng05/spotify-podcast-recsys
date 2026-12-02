@@ -130,6 +130,30 @@ def parse_reference(raw: str, legacy_no: int) -> dict:
     }
 
 
+def format_school(body: str, lang: str) -> str:
+    """按学校《写作与排版打印规范》的著录标点排版。
+
+    - 中文条目：字段分隔用全角「．」，年卷期用「，」「（）」，页码前用「：」，
+      页码范围用「～」；末尾保留半角「.」。
+    - 外文条目：保留英文半角标点；只把页码范围改为「～」。
+    - 论文集：学校格式不用 GB/T 7714 的「//」，改为「[C]. 文集名」。
+
+    只改标点与论文集分隔符，不改文献内容、编号与文献类型标识。
+    """
+    text = body.strip()
+    text = re.sub(r"\[C\]\s*//\s*", "[C]. ", text)
+    if lang == "zh":
+        core = text[:-1] if text.endswith(".") else text
+        core = core.replace(".", "．")
+        core = core.replace(",", "，")
+        core = core.replace(":", "：")
+        core = core.replace("(", "（").replace(")", "）")
+        core = re.sub(r"(?<=\d)-(?=\d)", "～", core)
+        return core + "."
+    text = re.sub(r":\s*(\d+)\s*-\s*(\d+)(?=\.)", r": \1～\2", text)
+    return text
+
+
 def build_pool(extracted: list[str], additions: list[dict], key_map: dict[str, str]) -> dict:
     entries = []
     for raw in extracted:
@@ -142,12 +166,14 @@ def build_pool(extracted: list[str], additions: list[dict], key_map: dict[str, s
             raise SystemExit(f"旧编号 {legacy} 缺少 key 映射")
         entry = parse_reference(raw, legacy)
         entry["key"] = key
+        entry["gbt_body"] = format_school(entry["gbt_body"], entry["lang"])
         entries.append(entry)
     for addition in additions:
         entry = dict(addition)
         entry.setdefault("legacy_no", None)
         entry.setdefault("raw", entry["gbt_body"])
         entry.setdefault("source_kind", "manual")
+        entry["gbt_body"] = format_school(entry["gbt_body"], entry["lang"])
         entries.append(entry)
     pool = {
         "schema_version": 1,

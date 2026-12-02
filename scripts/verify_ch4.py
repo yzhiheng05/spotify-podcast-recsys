@@ -105,21 +105,23 @@ def main() -> None:
     for section in range(1, 10):
         expect(f"4.{section} 标题", f"## 4.{section} ")
     for table in range(1, 7):
-        expect(f"表4-{table} 标题", f"表4-{table} ")
+        # 全文连续编号：第 4 章表 1–6 对应表 12–17
+        expect(f"表{11 + table} 标题", f"表{11 + table} ")
     for index, name in enumerate(FIGURE_NAMES, start=1):
-        expect(f"图4-{index} 引用", f"figures/{name}")
+        # 全文连续编号：第 4 章图 1–6 对应图 4–9
+        expect(f"图{3 + index} 引用", f"figures/{name}")
         checks += 1
         path = FIG_DIR / name
         if not path.is_file():
             failures.append(f"缺少图片：{path}")
         elif path.stat().st_size < 10_000:
             failures.append(f"图片过小：{path}（{path.stat().st_size} B）")
-    expect("图4-1 图题", "图4-1 六市场同日榜单重叠的平均 Jaccard 系数")
-    expect("图4-2 图题", "图4-2 四个代表市场对的逐日 Jaccard 曲线（缺档日折线断开）")
-    expect("图4-3 图题", "图4-3 各市场的 HHI 与 CR10（市场-日口径）")
-    expect("图4-4 图题", "图4-4 单集的可观察在榜天数与最长连续段分布（纵轴为对数刻度）")
-    expect("图4-5 图题", "图4-5 唯一单集的时长分布（截断在 240 分钟）")
-    expect("图4-6 图题", "图4-6 各市场排名变化标签的构成")
+    expect("图4 图题", "图4 六市场同日榜单重叠的平均 Jaccard 系数")
+    expect("图5 图题", "图5 四个代表市场对的逐日 Jaccard 曲线（缺档日折线断开）")
+    expect("图6 图题", "图6 各市场的 HHI 与 CR10（市场-日口径）")
+    expect("图7 图题", "图7 单集的可观察在榜天数与最长连续段分布（纵轴为对数刻度）")
+    expect("图8 图题", "图8 唯一单集的时长分布（截断在 240 分钟）")
+    expect("图9 图题", "图9 各市场排名变化标签的构成")
 
     # ---------- 3. 重叠 ----------
     overlap = summary["overlap"]
@@ -207,8 +209,8 @@ def main() -> None:
     )
     expect("p99 区间", "192 至 218")
     expect("最长时长", f"{fmt(chart['max'])} 分钟")
-    expect("图4-5 截断中位", "图内中位数为 46.1")
-    expect("图4-5 全样本中位", "表4-5 的 46.20 是全样本中位数")
+    expect("图8 截断中位", "图内中位数为 46.1")
+    expect("图8 全样本中位", "表16 的 46.20 是全样本中位数")
 
     # ---------- 7. 排名变化 ----------
     columns = ("DOWN", "NEW", "UP", "UNCHANGED", "UNKNOWN_GAP")
