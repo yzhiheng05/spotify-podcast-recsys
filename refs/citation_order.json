@@ -34,9 +34,14 @@
       "file": "thesis/_第7章模板.md",
       "no": 7,
       "sha256": "aabccf009e6b6ce342eefb71b6c402b661d10b9cc161e6904a2ebc1aaf6eb94d"
+    },
+    {
+      "file": "thesis/_第8章模板.md",
+      "no": 8,
+      "sha256": "1503aeb30b229ef193d9b787b10ecfe0b242f6f0612d1c1a7c0d69b6c4a014c6"
     }
   ],
-  "hash": "d1b8be3589034ac0f65335b6f071a630325f725edb1db1a5c3d962cd1b11ad05",
+  "hash": "dd93e3ed140e7e1551411c4d4ac4143bc380662d41f62be9f12cfd286816015e",
   "order": [
     {
       "count": 2,
