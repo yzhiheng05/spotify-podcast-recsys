@@ -31,6 +31,24 @@ LANGUAGE_PREFIX = "en"
 # 阶段 3 全量语料应包含的可推荐单集数（冻结口径）
 EXPECTED_RECOMMENDABLE_DOCS = 59_183
 
+# 阶段 5 读取的已冻结 run_id（只读，不新建产物）
+STAGE1_RUN_ID = "20261201-stage1-136d6ea"
+STAGE3_RUN_ID = "20261201-stage3-3809e04"
+
+# 主题模型列映射：lda 15 个主题，nmf 20 个主题
+TOPIC_MODEL_K = {"lda": 15, "nmf": 20}
+
+# 三方案
+SCHEMES = ("A", "B", "C")
+
+# 阶段 5 装载前必须满足的基础表计数
+EXPECTED_BASE_COUNTS = {
+    "shows": 1_980,
+    "episodes": 62_270,
+    "chart_entries": 312_000,
+}
+EXPECTED_ENGLISH_EPISODES = 60_701
+
 
 def git_short_hash() -> str:
     """返回当前 git 短哈希；没有提交时返回 nogit。"""

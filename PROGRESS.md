@@ -6,8 +6,8 @@
 - 项目根目录：`/Users/yzh/thesis/podcast_system`
 - 原始数据：`/Users/yzh/thesis/top_podcasts.csv`（软链到 `data/raw/top_podcasts.csv`）
 - 最近更新：2026-12-02
-- 当前阶段：**阶段 0–4 已完成；第 1、2、3、4、5、6 章正文初稿完成；第 7、8 章待写**
-- 当前分支：`main`，HEAD `aab5c6a`（第 2 章本轮提交）
+- 当前阶段：**阶段 0–5 已完成；第 1、2、3、4、5、6 章正文初稿完成；第 7、8 章待写**
+- 当前分支：`main`；阶段 5 在 worktree 分支 `worktree-stage5-system` 开发，提交见 `git log`
 
 ---
 
@@ -357,9 +357,22 @@ artifacts/20261201-stage1-136d6ea/
 - 未改 `docs/实验协议.md`，未改任何冻结数字，未覆盖旧 run_id。
 新增代码：`src/podcast/recommend/{pool,seeds,rank,sheet}.py`、`scripts/build_recommend.py`；测试 54 个，全量 87 个离线约 2 秒。
 
+### 阶段 5 系统实现（2026-12-02）
+
+- [x] **Schema 扩展**：`src/podcast/schema.sql` 追加 18 张阶段 5 表（市场汇总、主题摘要/代表单集、推荐明细、评测明细），未改已有 8 张表。
+- [x] **装载层**：`src/podcast/load_stage5.py` + `scripts/load_stage5.py`，从冻结 artifacts 幂等装载；装载前校验 `freeze.json` / `metrics.json` / `review_round2_*.csv` 的 SHA-256。全量实测约 19 秒。
+- [x] **主题权重口径**：`episode_topics` 默认只存非零权重 **1,455,866** 行（LDA 887,745 + NMF 568,121），查询层按 K=15/20 补零；`--episode-topics-mode full` 可写完整 2,071,405 行。
+- [x] **查询层**：`src/podcast/api/queries.py`，覆盖总览、榜单、市场、单集、主题、冻结种子、推荐、评测；非法参数 400、未知实体 404、缺档 `found=false`。
+- [x] **Flask API**：`src/podcast/api/app.py` + `scripts/run_api.py`，端口 5001；成功/错误 JSON 信封；12 个端点。
+- [x] **Vue3 + ECharts 前端**：`frontend/`，Vite + Vue3 + vue-router 4 + ECharts 6，无 Element Plus；7 个路由（总览、榜单、市场、单集、主题、主题详情、方案对比）。
+- [x] **测试**：新增 `tests/test_load_stage5.py`、`test_queries_stage5.py`、`test_api_stage5.py` 与 `tests/stage5_fakes.py`；离线 **131 项**全部通过（约 3 秒）。
+- [x] **集成 smoke**：`scripts/smoke_stage5.py`，51 项全部通过；核对 260 / 312,000 / 62,270 / 1,980 / 60,701 / 59,183、297 对、NDCG 0.879988/0.352816/0.350703、κ 0.361443。
+- [x] **浏览器验证**：总览、榜单（含缺档日期提示）、市场、种子/非种子单集、主题、方案对比逐页打开；窄屏自动堆叠，页面无横向溢出。
+- [x] **文档**：`docs/阶段5运行说明.md`；README 增加阶段 5 快速开始与端点表。
+
 之后：
-- 阶段 5：MySQL 查询层 + Flask API + Vue3 页面；
-- 阶段 6：论文合稿、格式、数字核对。
+- 阶段 6：第 7 章《系统实现与测试》（系统已跑通，可开始）；
+- 阶段 7：论文合稿、格式、数字核对。
 
 ---
 
@@ -384,12 +397,12 @@ artifacts/20261201-stage1-136d6ea/
 - [x] 第 5 章（文本挖掘与内容表示）初稿完成（2026-12-02）。
 - [x] 候选池大小 N 已计算：**59,183**，见 `recommend/candidates.json`。
 - [x] 人工评分已完成（2026-12-02）；正式结果见 `eval/review_round2_*.csv`。
-- [ ] 前端尚未开始；阶段 5 再动。
+- [x] 阶段 5 原型系统已完成（2026-12-02）：MySQL 查询层 + Flask API + Vue3/ECharts；离线 131 项、集成 smoke 51 项通过。
 - [x] 第 3 章（数据获取与预处理）初稿完成（2026-12-02），9 表 2 图，`verify_ch3.py` 87 项通过。
 - [x] 第 4 章（榜单格局与内容特征分析）初稿完成（2026-12-02），9 节 6 表 6 图，`verify_ch4.py` 140 项通过。
 - [x] 第 1 章（绪论）初稿完成（2026-12-02），5 节 1 图，`verify_ch1.py` 56 项通过；参考文献池 23 条。
 - [x] 第 2 章（关键技术概述）初稿完成（2026-12-02），9 节 2 表，`verify_ch2.py` 58 项通过。
-- [ ] 第 7、8 章待第 7 章系统实现完成后再写；摘要、目录、参考文献著录待合稿。
+- [ ] 第 7 章《系统实现与测试》现在可以开始（系统已跑通）；第 8 章、摘要、目录、参考文献著录待合稿。
 - [ ] 附件 4 开题时间与附件 3 封面日期（2026-11-12）需一致；签字栏待签（与代码无关）。
 
 ---

@@ -1,0 +1,53 @@
+"""离线测试用的最小 DB 假连接。
+
+按 SQL 片段匹配预置响应；不解析 SQL、不连 MySQL。
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+class FakeCursor:
+    def __init__(self, responses: list[tuple[str, list[str], list[tuple]]]):
+        self.responses = responses
+        self.calls: list[tuple[str, tuple]] = []
+        self.description: list[tuple[str]] | None = []
+        self._rows: list[tuple] = []
+
+    def execute(self, sql: str, params: tuple = ()) -> None:
+        self.calls.append((sql, params))
+        for needle, columns, rows in self.responses:
+            if needle in sql:
+                self.description = [(column,) for column in columns]
+                self._rows = rows
+                return
+        self.description = []
+        self._rows = []
+
+    def fetchall(self) -> list[tuple]:
+        return self._rows
+
+    def fetchone(self) -> tuple | None:
+        return self._rows[0] if self._rows else None
+
+    def __enter__(self) -> "FakeCursor":
+        return self
+
+    def __exit__(self, *args: Any) -> bool:
+        return False
+
+    def close(self) -> None:
+        return None
+
+
+class FakeConnection:
+    def __init__(self, responses: list[tuple[str, list[str], list[tuple]]]):
+        self._cursor = FakeCursor(responses)
+        self.closed = False
+
+    def cursor(self) -> FakeCursor:
+        return self._cursor
+
+    def close(self) -> None:
+        self.closed = True

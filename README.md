@@ -42,11 +42,44 @@ python scripts/setup_nltk.py
 python scripts/build_corpus.py --run-id 20261201-stage3-<hash> --skip-scan
 ```
 
+## 阶段 5：原型系统（MySQL 查询层 + Flask API + Vue3/ECharts）
+
+```bash
+# 1. 追加阶段 5 汇总表（幂等）
+source .venv/bin/activate
+python scripts/init_db.py
+
+# 2. 从冻结 artifacts 装载（只读，幂等；约 20 秒）
+python scripts/load_stage5.py --check-only        # 只校验
+python scripts/load_stage5.py                     # 全量
+# 快速起前端时可先跳过 146 万行主题权重：
+# python scripts/load_stage5.py --skip-episode-topics
+
+# 3. 启动 API（macOS 避开 5000，使用 5001）
+python scripts/run_api.py --env-file .env
+
+# 4. 启动前端（另开终端）
+cd frontend
+npm install
+npm run dev        # http://127.0.0.1:5173
+
+# 5. 验收
+python -m pytest -q
+python scripts/smoke_stage5.py --env-file .env
+npm run build
+```
+
+API 端点：`/api/health`、`/api/overview`、`/api/charts/filters`、`/api/charts`、
+`/api/markets`、`/api/markets/<region>`、`/api/episodes/<uri>`、`/api/topics`、
+`/api/topics/<model>/<topic_id>`、`/api/seeds`、`/api/recommend`、`/api/evaluation`。
+详细口径、错误约定与 worktree 注意事项见 `docs/阶段5运行说明.md`。
+
 ## 目录
 
 - `src/podcast/`：数据、分析、文本、推荐、评价、API
 - `data/`：原始数据与中间产物（不入 git）
 - `artifacts/<run_id>/`：每次运行的冻结产物
 - `docs/实验协议.md`：实验口径，冻结后只读
-- `frontend/`：Vite + Vue3 + ECharts
+- `docs/阶段5运行说明.md`：原型系统的装载、API、前端与验收说明
+- `frontend/`：Vite + Vue3 + ECharts（不含 Element Plus）
 - `thesis/`：论文初稿与图表
