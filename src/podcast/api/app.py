@@ -11,6 +11,7 @@ import pymysql
 from ..db import connect as default_connect
 from . import queries
 from .queries import QueryParamError
+from .similarity import SimilarityService, SimilarityUnavailable, get_default_service
 
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -123,6 +124,23 @@ def recommend():
     return _ok(data)
 
 
+@api_bp.get("/similar")
+def similar():
+    from flask import request
+
+    data = queries.get_similar_episodes(
+        _conn(),
+        request.args.get("episode_uri"),
+        request.args.get("scheme"),
+        request.args.get("top_k", 10),
+        service=current_app.config.get("SIMILARITY_SERVICE"),
+        run_id=request.args.get("run_id"),
+    )
+    if data is None:
+        return _not_found(f"未找到单集：{request.args.get('episode_uri')}")
+    return _ok(data)
+
+
 @api_bp.get("/evaluation")
 def evaluation():
     from flask import request
@@ -130,11 +148,22 @@ def evaluation():
     return _ok(queries.get_evaluation(_conn(), request.args.get("run_id")))
 
 
-def create_app(connect_fn=None) -> Flask:
+def create_app(
+    connect_fn=None,
+    similarity_service=None,
+    artifacts_dir=None,
+) -> Flask:
     app = Flask(__name__)
     app.json.ensure_ascii = False
     app.config["DB_CONNECT"] = connect_fn or default_connect
     app.config["FRONTEND_URL"] = os.getenv("FRONTEND_URL", "http://127.0.0.1:5173")
+    if similarity_service is None:
+        similarity_service = (
+            SimilarityService(artifacts_dir=artifacts_dir)
+            if artifacts_dir is not None
+            else get_default_service()
+        )
+    app.config["SIMILARITY_SERVICE"] = similarity_service
     app.register_blueprint(api_bp)
 
     @app.get("/")
@@ -160,6 +189,7 @@ def create_app(connect_fn=None) -> Flask:
                     "/api/topics",
                     "/api/topics/lda/0",
                     "/api/seeds",
+                    "/api/similar?episode_uri=<episode_uri>&scheme=A&top_k=10",
                     "/api/recommend?seed_id=S01",
                     "/api/evaluation",
                 ],
@@ -175,6 +205,10 @@ def create_app(connect_fn=None) -> Flask:
     @app.errorhandler(QueryParamError)
     def handle_param_error(exc):
         return _error("bad_request", str(exc), 400)
+
+    @app.errorhandler(SimilarityUnavailable)
+    def handle_similarity_unavailable(exc):
+        return _error("similarity_unavailable", f"相似推荐服务不可用：{exc}", 503)
 
     @app.errorhandler(pymysql.MySQLError)
     def handle_db_error(exc):

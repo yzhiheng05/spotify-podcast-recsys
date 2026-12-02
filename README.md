@@ -56,7 +56,8 @@ python scripts/load_stage5.py                     # 全量
 # python scripts/load_stage5.py --skip-episode-topics
 
 # 3. 启动 API（macOS 避开 5000，使用 5001）
-python scripts/run_api.py --env-file .env
+#    任意单集相似推荐需要读取冻结矩阵，--warm-similarity 可预加载（约 0.5 秒）
+python scripts/run_api.py --env-file .env --artifacts-dir artifacts --warm-similarity
 
 # 4. 启动前端（另开终端）
 cd frontend
@@ -65,13 +66,18 @@ npm run dev        # http://127.0.0.1:5173
 
 # 5. 验收
 python -m pytest -q
-python scripts/smoke_stage5.py --env-file .env
+python scripts/smoke_stage5.py --env-file .env --artifacts-dir artifacts
 npm run build
 ```
 
 API 端点：`/api/health`、`/api/overview`、`/api/charts/filters`、`/api/charts`、
 `/api/markets`、`/api/markets/<region>`、`/api/episodes/<uri>`、`/api/topics`、
-`/api/topics/<model>/<topic_id>`、`/api/seeds`、`/api/recommend`、`/api/evaluation`。
+`/api/topics/<model>/<topic_id>`、`/api/seeds`、`/api/similar`、`/api/recommend`、
+`/api/evaluation`。
+
+`/api/similar?episode_uri=<uri>&scheme=A&top_k=10` 对任意可推荐单集给出相似 Top10：
+10 个冻结种子返回冻结实验结果，其他单集现算并标注“演示推荐，未参与人工评测”。
+该接口需要 `artifacts/` 下的冻结矩阵；artifacts 缺失时只影响这一个接口，其他页面照常工作。
 API 根路径 `http://127.0.0.1:5001/` 返回端点索引；网页入口是
 `http://127.0.0.1:5173`，健康检查是 `http://127.0.0.1:5001/api/health`。
 详细口径、错误约定与 worktree 注意事项见 `docs/阶段5运行说明.md`。

@@ -7,7 +7,13 @@ from datetime import date
 import pymysql
 
 from src.podcast.api.app import create_app
-from stage5_fakes import FakeConnection
+from src.podcast.api.similarity import SimilarityUnavailable
+from stage5_fakes import (
+    FakeCandidate,
+    FakeConnection,
+    FakeSimilarityResult,
+    FakeSimilarityService,
+)
 
 
 class BrokenCursor:
@@ -29,8 +35,11 @@ class BrokenConnection:
         return None
 
 
-def _client(responses):
-    return create_app(connect_fn=lambda: FakeConnection(responses)).test_client()
+def _client(responses, service=None):
+    return create_app(
+        connect_fn=lambda: FakeConnection(responses),
+        similarity_service=service,
+    ).test_client()
 
 
 def _overview_responses() -> list[tuple[str, list[str], list[tuple]]]:
@@ -87,6 +96,7 @@ def test_root_route_is_api_index() -> None:
     assert body["data"]["health"] == "/api/health"
     assert "5173" in body["data"]["frontend"]
     assert "/api/overview" in body["data"]["endpoints"]
+    assert "/api/similar?episode_uri=<episode_uri>&scheme=A&top_k=10" in body["data"]["endpoints"]
 
 
 def test_overview_envelope() -> None:
@@ -231,3 +241,141 @@ def test_unknown_route_and_method_are_json() -> None:
     method = client.post("/api/overview")
     assert method.status_code == 405
     assert method.get_json()["error"]["code"] == "method_not_allowed"
+
+
+def _similar_responses(
+    *,
+    is_english: int = 1,
+    is_recommendable: int = 1,
+    seed: tuple | None = None,
+) -> list[tuple[str, list[str], list[tuple]]]:
+    return [
+        (
+            "FROM episodes WHERE episode_uri = %s",
+            ["episode_uri", "episode_name", "show_uri", "is_english", "is_recommendable"],
+            [("u1", "Title", "sh1", is_english, is_recommendable)],
+        ),
+        ("FROM stage5_meta", ["meta_key", "meta_value"], [("stage3_run_id", "run")]),
+        (
+            "FROM eval_seeds",
+            ["run_id", "seed_id", "episode_uri"],
+            [seed] if seed else [],
+        ),
+    ]
+
+
+def test_similar_validation_400() -> None:
+    client = _client([], service=FakeSimilarityService())
+    for url in (
+        "/api/similar",
+        "/api/similar?episode_uri=u1&scheme=D",
+        "/api/similar?episode_uri=u1&top_k=0",
+        "/api/similar?episode_uri=u1&top_k=51",
+    ):
+        response = client.get(url)
+        assert response.status_code == 400, url
+        assert response.get_json()["error"]["code"] == "bad_request"
+
+
+def test_similar_unknown_404() -> None:
+    response = _client([], service=FakeSimilarityService()).get(
+        "/api/similar?episode_uri=nope"
+    )
+    assert response.status_code == 404
+    assert response.get_json()["error"]["code"] == "not_found"
+
+
+def test_similar_not_recommendable_200() -> None:
+    response = _client(
+        _similar_responses(is_english=0, is_recommendable=0),
+        service=FakeSimilarityService(),
+    ).get("/api/similar?episode_uri=u1")
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["ok"] is True
+    assert body["data"]["available"] is False
+    assert body["data"]["reason"] == "not_english"
+    assert body["data"]["items"] == []
+
+
+def test_similar_computed_shape() -> None:
+    responses = _similar_responses()
+    responses.append(
+        (
+            "WHERE e.episode_uri IN",
+            [
+                "episode_uri",
+                "episode_name",
+                "show_uri",
+                "duration_ms",
+                "release_date",
+                "show_name",
+                "publisher",
+            ],
+            [
+                ("c1", "C1", "s1", 600000, date(2026, 1, 1), "Show1", "Pub1"),
+                ("c2", "C2", "s2", 1200000, date(2026, 1, 2), "Show2", "Pub2"),
+            ],
+        )
+    )
+    result = FakeSimilarityResult(
+        candidates=(
+            FakeCandidate(2, "c2", 0.9),
+            FakeCandidate(1, "c1", 0.8),
+        )
+    )
+    response = _client(
+        responses, service=FakeSimilarityService(result=result)
+    ).get("/api/similar?episode_uri=u1&scheme=A")
+    assert response.status_code == 200
+    body = response.get_json()["data"]
+    assert body["basis"] == "computed_demo"
+    assert body["human_evaluated"] is False
+    assert [item["candidate_uri"] for item in body["items"]] == ["c2", "c1"]
+
+
+def test_similar_seed_shape() -> None:
+    responses = _similar_responses(seed=("run", "S01", "u1"))
+    responses.append(
+        (
+            "FROM recommendation_items",
+            [
+                "scheme",
+                "rank",
+                "score",
+                "candidate_uri",
+                "episode_name",
+                "show_uri",
+                "duration_ms",
+                "release_date",
+                "show_name",
+                "publisher",
+                "pair_id",
+                "scheme_mask",
+                "rel_student",
+                "rel_reviewer",
+            ],
+            [
+                ("A", 1, 0.9, "c1", "C1", "s1", 600000, date(2026, 1, 1), "Show1", "Pub", "P1", "A", 2, 1),
+            ],
+        )
+    )
+    service = FakeSimilarityService(error=AssertionError("service must not be called"))
+    response = _client(responses, service=service).get("/api/similar?episode_uri=u1")
+    assert response.status_code == 200
+    body = response.get_json()["data"]
+    assert body["basis"] == "frozen_seed"
+    assert body["human_evaluated"] is True
+    assert body["items"][0]["rel_student"] == 2
+    assert service.calls == []
+
+
+def test_similar_service_unavailable_503() -> None:
+    service = FakeSimilarityService(error=SimilarityUnavailable("missing artifacts"))
+    response = _client(_similar_responses(), service=service).get(
+        "/api/similar?episode_uri=u1"
+    )
+    assert response.status_code == 503
+    body = response.get_json()
+    assert body["ok"] is False
+    assert body["error"]["code"] == "similarity_unavailable"

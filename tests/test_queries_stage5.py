@@ -7,7 +7,12 @@ from datetime import date
 import pytest
 
 from src.podcast.api import queries
-from stage5_fakes import FakeConnection
+from stage5_fakes import (
+    FakeCandidate,
+    FakeConnection,
+    FakeSimilarityResult,
+    FakeSimilarityService,
+)
 
 
 def _overview_responses() -> list[tuple[str, list[str], list[tuple]]]:
@@ -135,7 +140,12 @@ def test_chart_ranking_parameterizes_values() -> None:
     assert params == ("2025-10-11", "us")
 
 
-def _episode_responses(seed: bool = True) -> list[tuple[str, list[str], list[tuple]]]:
+def _episode_responses(
+    seed: bool = True,
+    is_english: int = 1,
+    is_recommendable: int = 1,
+    text_tokens: int = 100,
+) -> list[tuple[str, list[str], list[tuple]]]:
     episode_cols = [
         "episode_uri",
         "episode_name",
@@ -155,6 +165,7 @@ def _episode_responses(seed: bool = True) -> list[tuple[str, list[str], list[tup
         "n_chart_rows",
         "is_english",
         "is_recommendable",
+        "text_tokens",
     ]
     history_cols = [
         "episode_uri",
@@ -200,8 +211,9 @@ def _episode_responses(seed: bool = True) -> list[tuple[str, list[str], list[tup
                     3,
                     2,
                     5,
-                    1,
-                    1,
+                    is_english,
+                    is_recommendable,
+                    text_tokens,
                 )
             ],
         ),
@@ -257,10 +269,33 @@ def test_episode_detail_with_seed_and_topics() -> None:
 
 def test_episode_detail_non_seed_and_not_found() -> None:
     out = queries.get_episode_detail(FakeConnection(_episode_responses(seed=False)), "u1")
-    assert out["recommendation_status"] == "not_frozen_seed"
+    assert out["recommendation_status"] == "recommendable"
     assert out["frozen_seed"] is None
-    assert "不是 10 个冻结种子" in out["recommendation_message"]
+    assert out["recommendable"] is True
+    assert out["recommendability_reason"] is None
+    assert out["similar_endpoint"].startswith("/api/similar?episode_uri=")
+    assert "演示" in out["recommendation_message"]
     assert queries.get_episode_detail(FakeConnection([]), "missing") is None
+
+
+def test_episode_detail_not_recommendable_reasons() -> None:
+    not_english = queries.get_episode_detail(
+        FakeConnection(_episode_responses(seed=False, is_english=0, is_recommendable=0)),
+        "u1",
+    )
+    assert not_english["recommendation_status"] == "not_recommendable"
+    assert not_english["recommendability_reason"] == "not_english"
+    assert not_english["similar_endpoint"] is None
+
+    short_text = queries.get_episode_detail(
+        FakeConnection(
+            _episode_responses(seed=False, is_english=1, is_recommendable=0, text_tokens=5)
+        ),
+        "u1",
+    )
+    assert short_text["recommendation_status"] == "not_recommendable"
+    assert short_text["recommendability_reason"] == "insufficient_text"
+    assert "8 个词" in short_text["recommendation_message"]
 
 
 def test_recommendations() -> None:
@@ -438,3 +473,175 @@ def test_evaluation_missing_returns_found_false() -> None:
     out = queries.get_evaluation(FakeConnection(responses))
     assert out["found"] is False
     assert "load_stage5" in out["message"]
+
+
+def _similar_episode_responses(
+    *,
+    is_english: int = 1,
+    is_recommendable: int = 1,
+    seed: tuple | None = None,
+) -> list[tuple[str, list[str], list[tuple]]]:
+    return [
+        (
+            "FROM episodes WHERE episode_uri = %s",
+            ["episode_uri", "episode_name", "show_uri", "is_english", "is_recommendable"],
+            [("u1", "Title", "sh1", is_english, is_recommendable)],
+        ),
+        ("FROM stage5_meta", ["meta_key", "meta_value"], [("stage3_run_id", "run")]),
+        (
+            "FROM eval_seeds",
+            ["run_id", "seed_id", "episode_uri"],
+            [seed] if seed else [],
+        ),
+    ]
+
+
+def test_similar_unknown_uri_returns_none() -> None:
+    assert queries.get_similar_episodes(FakeConnection([]), "missing") is None
+
+
+def test_similar_not_recommendable_does_not_call_service() -> None:
+    service = FakeSimilarityService(result=None)
+    out = queries.get_similar_episodes(
+        FakeConnection(_similar_episode_responses(is_english=0, is_recommendable=0)),
+        "u1",
+        service=service,
+    )
+    assert out["available"] is False
+    assert out["reason"] == "not_english"
+    assert out["items"] == []
+    assert service.calls == []
+
+
+def test_similar_seed_uses_frozen_items_and_never_calls_service() -> None:
+    responses = _similar_episode_responses(seed=("run", "S01", "u1"))
+    responses.append(
+        (
+            "FROM recommendation_items",
+            [
+                "scheme",
+                "rank",
+                "score",
+                "candidate_uri",
+                "episode_name",
+                "show_uri",
+                "duration_ms",
+                "release_date",
+                "show_name",
+                "publisher",
+                "pair_id",
+                "scheme_mask",
+                "rel_student",
+                "rel_reviewer",
+            ],
+            [
+                ("A", 1, 0.9, "c1", "C1", "s1", 600000, date(2026, 1, 1), "Show1", "Pub", "P1", "A", 2, 1),
+                ("A", 2, 0.8, "c2", "C2", "s2", 1200000, date(2026, 1, 2), "Show2", "Pub", "P2", "A", 0, 0),
+            ],
+        )
+    )
+    service = FakeSimilarityService(error=AssertionError("service must not be called"))
+    out = queries.get_similar_episodes(
+        FakeConnection(responses), "u1", scheme="A", service=service
+    )
+    assert out["basis"] == "frozen_seed"
+    assert out["human_evaluated"] is True
+    assert out["seed_id"] == "S01"
+    assert [item["candidate_uri"] for item in out["items"]] == ["c1", "c2"]
+    assert out["items"][0]["rel_student"] == 2
+    assert service.calls == []
+
+
+def test_similar_computed_preserves_service_order() -> None:
+    responses = _similar_episode_responses(is_english=1, is_recommendable=1)
+    responses.append(
+        (
+            "WHERE e.episode_uri IN",
+            [
+                "episode_uri",
+                "episode_name",
+                "show_uri",
+                "duration_ms",
+                "release_date",
+                "show_name",
+                "publisher",
+            ],
+            [
+                ("c1", "C1", "s1", 600000, date(2026, 1, 1), "Show1", "Pub1"),
+                ("c2", "C2", "s2", 1200000, date(2026, 1, 2), "Show2", "Pub2"),
+                ("c3", "C3", "s3", 1800000, date(2026, 1, 3), "Show3", "Pub3"),
+            ],
+        )
+    )
+    result = FakeSimilarityResult(
+        candidates=(
+            FakeCandidate(3, "c3", 0.9),
+            FakeCandidate(1, "c1", 0.8),
+            FakeCandidate(2, "c2", 0.7),
+        )
+    )
+    out = queries.get_similar_episodes(
+        FakeConnection(responses), "u1", scheme="A", service=FakeSimilarityService(result=result)
+    )
+    assert out["available"] is True
+    assert out["basis"] == "computed_demo"
+    assert out["human_evaluated"] is False
+    assert [item["candidate_uri"] for item in out["items"]] == ["c3", "c1", "c2"]
+    assert [item["rank"] for item in out["items"]] == [1, 2, 3]
+    assert out["items"][0]["duration_min"] == 30.0
+    assert out["items"][0]["rel_student"] is None
+
+
+def test_similar_not_in_corpus_and_zero_vector() -> None:
+    not_in_corpus = queries.get_similar_episodes(
+        FakeConnection(_similar_episode_responses()),
+        "u1",
+        service=FakeSimilarityService(result=None),
+    )
+    assert not_in_corpus["available"] is False
+    assert not_in_corpus["reason"] == "not_in_corpus"
+
+    zero = queries.get_similar_episodes(
+        FakeConnection(_similar_episode_responses()),
+        "u1",
+        service=FakeSimilarityService(result=FakeSimilarityResult(zero_vector=True)),
+    )
+    assert zero["available"] is False
+    assert zero["reason"] == "no_vector"
+
+
+def test_similar_unavailable_propagates() -> None:
+    from src.podcast.api.similarity import SimilarityUnavailable
+
+    service = FakeSimilarityService(error=SimilarityUnavailable("missing artifacts"))
+    with pytest.raises(SimilarityUnavailable):
+        queries.get_similar_episodes(
+            FakeConnection(_similar_episode_responses()), "u1", service=service
+        )
+
+
+def test_similar_validation() -> None:
+    conn = FakeConnection([])
+    with pytest.raises(queries.QueryParamError):
+        queries.get_similar_episodes(conn, None)
+    with pytest.raises(queries.QueryParamError):
+        queries.get_similar_episodes(
+            conn, "u1", scheme="D", service=FakeSimilarityService()
+        )
+    with pytest.raises(queries.QueryParamError):
+        queries.get_similar_episodes(
+            conn, "u1", top_k=0, service=FakeSimilarityService()
+        )
+    with pytest.raises(queries.QueryParamError):
+        queries.get_similar_episodes(
+            conn, "u1", top_k=51, service=FakeSimilarityService()
+        )
+
+
+def test_similar_queries_are_parameterized() -> None:
+    responses = _similar_episode_responses(is_english=0, is_recommendable=0)
+    conn = FakeConnection(responses)
+    queries.get_similar_episodes(conn, "u1", service=FakeSimilarityService())
+    sql, params = conn.cursor().calls[0]
+    assert "u1" not in sql
+    assert params == ("u1",)

@@ -12,7 +12,7 @@ import { RouterLink, RouterView } from 'vue-router'
           <RouterLink to="/charts">榜单</RouterLink>
           <RouterLink to="/markets">市场</RouterLink>
           <RouterLink to="/topics">主题</RouterLink>
-          <RouterLink to="/evaluation">方案对比</RouterLink>
+          <RouterLink to="/evaluation">实验评测</RouterLink>
         </nav>
       </div>
     </header>

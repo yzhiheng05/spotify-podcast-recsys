@@ -22,7 +22,7 @@ const router = createRouter({
       component: TopicDetailView,
       meta: { title: '主题详情' },
     },
-    { path: '/evaluation', name: 'evaluation', component: EvaluationView, meta: { title: '方案对比' } },
+    { path: '/evaluation', name: 'evaluation', component: EvaluationView, meta: { title: '实验评测' } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior() {

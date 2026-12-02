@@ -32,5 +32,7 @@ export const api = {
   topic: (model, topicId) => get(`/topics/${model}/${topicId}`),
   seeds: () => get('/seeds'),
   recommend: (seedId, scheme) => get('/recommend', { seed_id: seedId, scheme }),
+  similar: (episodeUri, scheme = 'A', topK = 10) =>
+    get('/similar', { episode_uri: episodeUri, scheme, top_k: topK }),
   evaluation: () => get('/evaluation'),
 }

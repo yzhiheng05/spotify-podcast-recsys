@@ -1,10 +1,11 @@
-"""离线测试用的最小 DB 假连接。
+"""离线测试用的最小 DB 假连接与假相似度服务。
 
 按 SQL 片段匹配预置响应；不解析 SQL、不连 MySQL。
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 
@@ -51,3 +52,32 @@ class FakeConnection:
 
     def close(self) -> None:
         self.closed = True
+
+
+@dataclass(frozen=True)
+class FakeCandidate:
+    doc_id: int
+    episode_uri: str
+    score: float
+
+
+@dataclass(frozen=True)
+class FakeSimilarityResult:
+    episode_uri: str = "u1"
+    doc_id: int = 0
+    scheme: str = "A"
+    candidates: tuple = ()
+    zero_vector: bool = False
+
+
+class FakeSimilarityService:
+    def __init__(self, result=None, error: Exception | None = None):
+        self.result = result
+        self.error = error
+        self.calls: list[tuple[str, str, int]] = []
+
+    def similar(self, episode_uri: str, scheme: str = "A", top_k: int = 10):
+        self.calls.append((episode_uri, scheme, top_k))
+        if self.error:
+            raise self.error
+        return self.result

@@ -38,9 +38,9 @@ onMounted(load)
     <section class="hero">
       <h1>Spotify 播客榜单分析与内容推荐</h1>
       <p>
-        基于六个英语市场 2025-10-11 至 2026-07-27 的每日 Top200 榜单快照，
-        对比 TF-IDF、LDA、NMF 三种内容表示下的推荐结果。榜单名次只表示榜内位置，
-        不代表播放量或用户偏好。
+        选择一个播客，查看与它内容相似的 Top10 推荐。系统基于六个英语市场
+        2025-10-11 至 2026-07-27 的每日 Top200 榜单快照，用 TF-IDF 内容表示计算相似度；
+        LDA / NMF 三方案对比放在“实验评测”页。榜单名次只表示榜内位置，不代表播放量或用户偏好。
       </p>
       <div class="hero-meta">
         <span>六市场：us / gb / ca / au / nz / ie</span>
@@ -68,9 +68,21 @@ onMounted(load)
         <KpiCard label="盲评候选对" :value="number(counts.eval_pairs)" hint="三方案 Top10 去重后" />
       </div>
 
+      <section class="card mt-16" style="border-color: #b8ccff">
+        <h2>内容相似推荐</h2>
+        <p class="small muted" style="margin-top: -4px">
+          从榜单里选任意一期节目，单集页会按标题与简介的内容相似度给出 Top10。
+          普通单集的结果标注为“演示推荐，未参与人工评测”；10 个冻结种子另保留人工评分。
+        </p>
+        <div class="controls" style="margin-bottom: 0">
+          <RouterLink class="btn primary" to="/charts">从榜单选择一期节目 →</RouterLink>
+          <span class="small muted">也可以从下方任一种子开始。</span>
+        </div>
+      </section>
+
       <div class="grid two-col mt-16">
         <section class="card">
-          <h2>三方案正式指标</h2>
+          <h2>实验评测：三方案正式指标</h2>
           <p class="muted small" style="margin-top: -6px">
             第 3 轮学生评分为主结果；NDCG@10 的候选池仅由该种子已评分候选构成。
           </p>
@@ -101,10 +113,13 @@ onMounted(load)
       </div>
 
       <div class="section-title">
-        <h2>冻结种子</h2>
+        <h2>从一个单集开始</h2>
         <div class="rule"></div>
-        <span class="badge blue">{{ seeds.length }} 个</span>
+        <span class="badge blue">{{ seeds.length }} 个评测种子</span>
       </div>
+      <p class="small muted" style="margin-top: -4px">
+        点击任意单集即可查看相似推荐。这 10 个同时是冻结评测种子，保留 A/B/C 实验数据。
+      </p>
       <div class="seed-grid">
         <RouterLink
           v-for="seed in seeds"
@@ -141,8 +156,8 @@ onMounted(load)
           <div class="desc">LDA K=15 与 NMF K=20 的主题词与代表单集。</div>
         </RouterLink>
         <RouterLink class="nav-card" to="/evaluation">
-          <div class="title">三方案对比 →</div>
-          <div class="desc">P@10、NDCG@10、覆盖率、多样性与逐种子结果。</div>
+          <div class="title">实验评测（A/B/C）→</div>
+          <div class="desc">冻结种子的 P@10、NDCG@10、覆盖率、多样性与逐种子结果。</div>
         </RouterLink>
       </div>
     </template>

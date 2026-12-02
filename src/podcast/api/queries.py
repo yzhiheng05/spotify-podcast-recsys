@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 from typing import Any, Iterable
+from urllib.parse import quote
 
 from ..config import (
     MARKETS,
@@ -22,6 +23,14 @@ from ..config import (
 
 SCHEME_ORDER = {scheme: index for index, scheme in enumerate(SCHEMES)}
 TOPIC_MODEL_K = dict(TOPIC_MODEL_K)
+
+SCHEME_LABELS = {
+    "A": "TF-IDF 词项余弦",
+    "B": "LDA 主题向量余弦",
+    "C": "NMF 主题向量余弦",
+}
+
+SIMILAR_NOTE = "分数只在同一方案内用于排序，不能跨方案比较。"
 
 
 class QueryParamError(ValueError):
@@ -531,6 +540,82 @@ def _topic_distributions(conn, episode_uri: str) -> dict:
     return out
 
 
+def _validate_top_k(value: int | str | None, default: int = 10, maximum: int = 50) -> int:
+    try:
+        number = int(value if value not in (None, "") else default)
+    except (TypeError, ValueError) as exc:
+        raise QueryParamError(f"top_k 应为 1–{maximum} 的整数：{value!r}") from exc
+    if not 1 <= number <= maximum:
+        raise QueryParamError(f"top_k 应为 1–{maximum} 的整数：{value!r}")
+    return number
+
+
+def _recommendability_reason(is_english: int, is_recommendable: int) -> str | None:
+    if not is_english:
+        return "not_english"
+    if not is_recommendable:
+        return "insufficient_text"
+    return None
+
+
+def _not_recommendable_message(reason: str) -> str:
+    if reason == "not_english":
+        return "该单集不是英文内容，未进入 59,183 条可推荐语料。"
+    if reason == "insufficient_text":
+        return "该单集清洗后可建模文本少于 8 个词，未进入 59,183 条可推荐语料。"
+    return "该单集未进入 59,183 条可推荐语料，无法生成相似推荐。"
+
+
+def _candidate_metadata(conn, uris: list[str]) -> dict[str, dict]:
+    if not uris:
+        return {}
+    placeholders = ", ".join(["%s"] * len(uris))
+    rows = _fetch_all(
+        conn,
+        f"""
+        SELECT e.episode_uri, e.episode_name, e.show_uri, e.duration_ms,
+               e.release_date, sh.show_name, sh.publisher
+        FROM episodes e
+        LEFT JOIN shows sh ON sh.show_uri = e.show_uri
+        WHERE e.episode_uri IN ({placeholders})
+        """,
+        tuple(uris),
+    )
+    return {str(row["episode_uri"]): _serialize_row(row) for row in rows}
+
+
+def _frozen_similar_items(
+    conn, run_id: str, seed_id: str, scheme: str, top_k: int
+) -> list[dict]:
+    rows = _fetch_all(
+        conn,
+        """
+        SELECT r.scheme, r.`rank` AS `rank`, r.score, r.candidate_uri,
+               e.episode_name, e.show_uri, e.duration_ms, e.release_date,
+               sh.show_name, sh.publisher,
+               p.pair_id, p.scheme_mask, p.rel_student, p.rel_reviewer
+        FROM recommendation_items r
+        LEFT JOIN episodes e ON e.episode_uri = r.candidate_uri
+        LEFT JOIN shows sh ON sh.show_uri = e.show_uri
+        LEFT JOIN eval_pairs p
+          ON p.run_id = r.run_id
+         AND p.seed_id = r.seed_id
+         AND p.candidate_uri = r.candidate_uri
+        WHERE r.run_id = %s AND r.seed_id = %s AND r.scheme = %s
+        ORDER BY r.`rank`
+        LIMIT %s
+        """,
+        (run_id, seed_id, scheme, top_k),
+    )
+    items = []
+    for row in rows:
+        item = _serialize_row(row)
+        item["rank"] = int(item["rank"])
+        item["duration_min"] = _min_or_none(item.get("duration_ms"))
+        items.append(item)
+    return items
+
+
 def get_episode_detail(conn, episode_uri: str) -> dict | None:
     if not episode_uri:
         raise QueryParamError("缺少 episode_uri")
@@ -542,7 +627,7 @@ def get_episode_detail(conn, episode_uri: str) -> dict | None:
                CHAR_LENGTH(e.description_clean) AS description_length,
                e.release_date, e.duration_ms, e.canonical_date, e.canonical_region,
                e.first_seen, e.last_seen, e.n_dates, e.n_regions, e.n_chart_rows,
-               e.is_english, e.is_recommendable
+               e.is_english, e.is_recommendable, e.text_tokens
         FROM episodes e
         LEFT JOIN shows s ON s.show_uri = e.show_uri
         WHERE e.episode_uri = %s
@@ -600,21 +685,31 @@ def get_episode_detail(conn, episode_uri: str) -> dict | None:
         """,
         (run_id, episode_uri),
     )
+    recommendable = bool(int(episode.get("is_recommendable") or 0))
+    english = bool(int(episode.get("is_english") or 0))
+    reason = _recommendability_reason(int(english), int(recommendable))
+    similar_endpoint = (
+        f"/api/similar?episode_uri={quote(episode_uri, safe='')}" if recommendable else None
+    )
+
     if seed is not None:
         seed = _serialize_row(seed)
         seed["dominant_topic_label"] = _topic_label("lda", int(seed["dominant_topic"]))
         seed["recommendation_endpoint"] = f"/api/recommend?seed_id={seed['seed_id']}"
         status = "frozen_seed"
         message = (
-            "该单集是 10 个冻结种子之一；下方 A/B/C 列表为冻结实验的 Top10 结果，"
+            "该单集是 10 个冻结种子之一；A/B/C 列表为冻结实验的 Top10 结果，"
             "人工评分只覆盖这些候选对。"
         )
-    else:
-        status = "not_frozen_seed"
+    elif recommendable:
+        status = "recommendable"
         message = (
-            "该单集不是 10 个冻结种子之一，未参与 A/B/C 推荐实验，因此不提供推荐结果；"
-            "可查看主题分布与榜单历史。"
+            "该单集不是 10 个冻结种子之一；可按内容相似度生成演示 Top10，"
+            "结果未参与人工评测。"
         )
+    else:
+        status = "not_recommendable"
+        message = _not_recommendable_message(reason or "not_in_corpus")
 
     return {
         "episode": episode,
@@ -629,6 +724,9 @@ def get_episode_detail(conn, episode_uri: str) -> dict | None:
         "frozen_seed": seed,
         "recommendation_status": status,
         "recommendation_message": message,
+        "recommendable": recommendable,
+        "recommendability_reason": None if recommendable else reason,
+        "similar_endpoint": similar_endpoint,
     }
 
 
@@ -825,6 +923,171 @@ def get_recommendations(
         },
         "note": "仅 10 个冻结种子有 A/B/C 推荐结果；人工评分只覆盖抽样候选对。",
     }
+
+
+def get_similar_episodes(
+    conn,
+    episode_uri: str | None,
+    scheme: str | None = None,
+    top_k: int | str | None = 10,
+    service=None,
+    run_id: str | None = None,
+) -> dict | None:
+    """任意可推荐单集的相似 Top10；种子走冻结结果，非种子现算。"""
+    if not episode_uri:
+        raise QueryParamError("缺少 episode_uri 参数")
+    selected = _validate_scheme(scheme) or "A"
+    limit = _validate_top_k(top_k)
+
+    episode = _fetch_one(
+        conn,
+        """
+        SELECT episode_uri, episode_name, show_uri, is_english, is_recommendable
+        FROM episodes WHERE episode_uri = %s
+        """,
+        (episode_uri,),
+    )
+    if episode is None:
+        return None
+
+    resolved = _resolve_run_id(conn, run_id)
+    base = {
+        "episode_uri": episode_uri,
+        "episode_name": episode.get("episode_name"),
+        "scheme": selected,
+        "scheme_label": SCHEME_LABELS[selected],
+        "top_k": limit,
+        "run_id": resolved,
+        "available": False,
+        "basis": None,
+        "human_evaluated": False,
+        "seed_id": None,
+        "label": "",
+        "message": "",
+        "note": SIMILAR_NOTE,
+        "items": [],
+    }
+
+    seed = _fetch_one(
+        conn,
+        """
+        SELECT run_id, seed_id, episode_uri FROM eval_seeds
+        WHERE run_id = %s AND episode_uri = %s
+        """,
+        (resolved, episode_uri),
+    )
+    if seed is not None:
+        items = _frozen_similar_items(conn, resolved, seed["seed_id"], selected, limit)
+        if not items:
+            base.update(
+                {
+                    "reason": "frozen_items_missing",
+                    "label": "不提供相似推荐",
+                    "message": "冻结实验中没有该种子在该方案下的记录。",
+                }
+            )
+            return base
+        base.update(
+            {
+                "available": True,
+                "basis": "frozen_seed",
+                "human_evaluated": True,
+                "seed_id": seed["seed_id"],
+                "label": "冻结种子推荐（参与人工评测）",
+                "message": (
+                    "该单集是 10 个冻结种子之一；列表为冻结实验的 Top10 结果，"
+                    "不是现场重算。"
+                ),
+                "items": items,
+            }
+        )
+        return base
+
+    reason = _recommendability_reason(
+        int(episode.get("is_english") or 0),
+        int(episode.get("is_recommendable") or 0),
+    )
+    if reason is not None:
+        base.update(
+            {
+                "reason": reason,
+                "label": "不提供相似推荐",
+                "message": _not_recommendable_message(reason),
+            }
+        )
+        return base
+
+    if service is None:
+        raise RuntimeError("相似推荐服务未配置")
+    result = service.similar(episode_uri, scheme=selected, top_k=limit)
+    if result is None:
+        base.update(
+            {
+                "reason": "not_in_corpus",
+                "label": "不提供相似推荐",
+                "message": (
+                    "数据库标记为可推荐，但冻结语料中没有对应向量；"
+                    "请检查 artifacts 与数据库是否来自同一 run_id。"
+                ),
+            }
+        )
+        return base
+    if getattr(result, "zero_vector", False):
+        base.update(
+            {
+                "reason": "no_vector",
+                "label": "不提供相似推荐",
+                "message": "该单集在所选方案的冻结矩阵中为零向量，无法计算余弦相似度。",
+            }
+        )
+        return base
+
+    candidates = list(getattr(result, "candidates", ()))
+    if not candidates:
+        base.update(
+            {
+                "reason": "no_candidates",
+                "label": "不提供相似推荐",
+                "message": "排除自身、同节目与重复标题后没有可用候选。",
+            }
+        )
+        return base
+
+    metadata = _candidate_metadata(conn, [candidate.episode_uri for candidate in candidates])
+    items = []
+    for rank, candidate in enumerate(candidates, 1):
+        meta = metadata.get(candidate.episode_uri, {})
+        items.append(
+            {
+                "rank": rank,
+                "candidate_uri": candidate.episode_uri,
+                "episode_name": meta.get("episode_name"),
+                "show_uri": meta.get("show_uri"),
+                "show_name": meta.get("show_name"),
+                "publisher": meta.get("publisher"),
+                "release_date": meta.get("release_date"),
+                "duration_ms": meta.get("duration_ms"),
+                "duration_min": _min_or_none(meta.get("duration_ms")),
+                "score": float(candidate.score),
+                "rel_student": None,
+                "rel_reviewer": None,
+            }
+        )
+    base.update(
+        {
+            "available": True,
+            "basis": "computed_demo",
+            "human_evaluated": False,
+            "seed_id": None,
+            "label": "演示推荐，未参与人工评测",
+            "message": (
+                "演示推荐（未参与人工评测）：基于冻结内容表示现算 Top10；"
+                "该单集不是冻结种子。"
+            ),
+            "items": items,
+        }
+    )
+    return base
 
 
 def get_evaluation(conn, run_id: str | None = None) -> dict:

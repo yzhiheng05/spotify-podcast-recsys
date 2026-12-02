@@ -570,6 +570,33 @@ table.data th.num {
   background: var(--border);
 }
 
+.exp-details summary {
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  list-style: none;
+}
+
+.exp-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.exp-details summary::before {
+  content: "▸";
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.exp-details[open] summary::before {
+  content: "▾";
+}
+
+.exp-details[open] summary {
+  margin-bottom: 12px;
+}
+
 @media (max-width: 860px) {
   .two-col,
   .three-col {

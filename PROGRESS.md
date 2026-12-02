@@ -96,12 +96,13 @@ python scripts/load_stage5.py --check-only
 python scripts/load_stage5.py
 
 # 阶段 5：启动 API（5001）与前端（5173）
-python scripts/run_api.py --env-file .env
+# 任意单集推荐需要冻结矩阵，--warm-similarity 可选
+python scripts/run_api.py --env-file .env --artifacts-dir artifacts --warm-similarity
 cd frontend && npm install && npm run dev
 
 # 阶段 5：验收
 python -m pytest -q
-python scripts/smoke_stage5.py --env-file .env
+python scripts/smoke_stage5.py --env-file .env --artifacts-dir artifacts
 cd frontend && npm run build
 ```
 
@@ -376,12 +377,13 @@ artifacts/20261201-stage1-136d6ea/
 - [x] **装载层**：`src/podcast/load_stage5.py` + `scripts/load_stage5.py`，从冻结 artifacts 幂等装载；装载前校验 `freeze.json` / `metrics.json` / `review_round2_*.csv` 的 SHA-256。全量实测约 19 秒。
 - [x] **主题权重口径**：`episode_topics` 默认只存非零权重 **1,455,866** 行（LDA 887,745 + NMF 568,121），查询层按 K=15/20 补零；`--episode-topics-mode full` 可写完整 2,071,405 行。
 - [x] **查询层**：`src/podcast/api/queries.py`，覆盖总览、榜单、市场、单集、主题、冻结种子、推荐、评测；非法参数 400、未知实体 404、缺档 `found=false`。
-- [x] **Flask API**：`src/podcast/api/app.py` + `scripts/run_api.py`，端口 5001；成功/错误 JSON 信封；12 个端点。
-- [x] **Vue3 + ECharts 前端**：`frontend/`，Vite + Vue3 + vue-router 4 + ECharts 6，无 Element Plus；7 个路由（总览、榜单、市场、单集、主题、主题详情、方案对比）。
-- [x] **测试**：新增 `tests/test_load_stage5.py`、`test_queries_stage5.py`、`test_api_stage5.py` 与 `tests/stage5_fakes.py`；离线 **131 项**全部通过（约 3 秒）。
-- [x] **集成 smoke**：`scripts/smoke_stage5.py`，51 项全部通过；核对 260 / 312,000 / 62,270 / 1,980 / 60,701 / 59,183、297 对、NDCG 0.879988/0.352816/0.350703、κ 0.361443。
-- [x] **浏览器验证**：总览、榜单（含缺档日期提示）、市场、种子/非种子单集、主题、方案对比逐页打开；窄屏自动堆叠，页面无横向溢出。
-- [x] **文档**：`docs/阶段5运行说明.md`；README 增加阶段 5 快速开始与端点表。
+- [x] **Flask API**：`src/podcast/api/app.py` + `scripts/run_api.py`，端口 5001；成功/错误 JSON 信封；13 个端点。
+- [x] **任意单集推荐**：`src/podcast/api/similarity.py` + `/api/similar`。按需加载冻结矩阵（冷加载约 0.5 秒、内存约 200–270 MiB），复用阶段 4 的排除与排序规则；10 个种子走冻结 `recommendation_items`，其他可推荐单集现算 Top10 并标注“演示推荐，未参与人工评测”。10 种子 × A/B/C 30 组 Top10 与冻结结果逐字一致。
+- [x] **Vue3 + ECharts 前端**：`frontend/`，Vite + Vue3 + vue-router 4 + ECharts 6，无 Element Plus；7 个路由（总览、榜单、市场、单集、主题、主题详情、实验评测）。
+- [x] **测试**：新增 `tests/test_similarity.py`、`test_load_stage5.py`、`test_queries_stage5.py`、`test_api_stage5.py` 与 `tests/stage5_fakes.py`；离线 **156 项**全部通过（约 3 秒）。
+- [x] **集成 smoke**：`scripts/smoke_stage5.py`，67 项全部通过；核对 260 / 312,000 / 62,270 / 1,980 / 60,701 / 59,183、297 对、NDCG 0.879988/0.352816/0.350703、κ 0.361443，以及 10 种子 × A/B/C 冻结 Top10 复现、非种子推荐、不可推荐原因。
+- [x] **浏览器验证**：总览、榜单（含缺档日期提示）、市场、任意种子/非种子单集相似推荐、实验模式折叠区、主题、实验评测逐页打开；窄屏自动堆叠，页面无横向溢出。
+- [x] **文档**：`docs/阶段5运行说明.md`；README 增加阶段 5 快速开始、`/api/similar` 与 artifacts 依赖说明。
 
 之后：
 - 阶段 6：第 7 章《系统实现与测试》（系统已跑通，可开始）；
@@ -410,7 +412,7 @@ artifacts/20261201-stage1-136d6ea/
 - [x] 第 5 章（文本挖掘与内容表示）初稿完成（2026-12-02）。
 - [x] 候选池大小 N 已计算：**59,183**，见 `recommend/candidates.json`。
 - [x] 人工评分已完成（2026-12-02）；正式结果见 `eval/review_round2_*.csv`。
-- [x] 阶段 5 原型系统已完成（2026-12-02）：MySQL 查询层 + Flask API + Vue3/ECharts；离线 131 项、集成 smoke 51 项通过。
+- [x] 阶段 5 原型系统已完成（2026-12-02）：MySQL 查询层 + Flask API + Vue3/ECharts + 任意可推荐单集相似推荐；离线 156 项、集成 smoke 67 项通过。
 - [x] 第 3 章（数据获取与预处理）初稿完成（2026-12-02），9 表 2 图，`verify_ch3.py` 87 项通过。
 - [x] 第 4 章（榜单格局与内容特征分析）初稿完成（2026-12-02），9 节 6 表 6 图，`verify_ch4.py` 140 项通过。
 - [x] 第 1 章（绪论）初稿完成（2026-12-02），5 节 1 图，`verify_ch1.py` 56 项通过；参考文献池 23 条。

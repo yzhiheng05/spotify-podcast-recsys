@@ -74,10 +74,10 @@ onMounted(load)
   <main class="page">
     <div class="page-head">
       <div>
-        <h1>三方案对比</h1>
+        <h1>实验评测：A/B/C 方案对比</h1>
         <p>
-          正式结果为第 3 轮学生评分（297 对）；NDCG@10 的理想排序只由该种子已评分候选构成。
-          复核分仅作敏感性分析。
+          本页是冻结实验口径，与单集页的产品推荐分开展示。正式结果为第 3 轮学生评分
+          （297 对）；NDCG@10 的理想排序只由该种子已评分候选构成，复核分仅作敏感性分析。
         </p>
       </div>
       <span v-if="evaluation?.found" class="badge blue">10 个种子 · {{ evaluation.meta.n_pairs }} 对</span>

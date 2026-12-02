@@ -23,6 +23,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="不检查 episode_topics（用于 --skip-episode-topics 装载后的前端联调）",
     )
+    parser.add_argument(
+        "--skip-similar",
+        action="store_true",
+        help="不检查任意单集相似推荐（不加载 similarity artifacts）",
+    )
     return parser.parse_args(argv)
 
 
@@ -191,7 +196,12 @@ def main(argv: list[str] | None = None) -> int:
         checker.check("Cohen's kappa = 0.361443", checker.close(kappa, 0.3614429049211659))
 
         print("[6] Flask API（test client）")
-        client = create_app().test_client()
+        from src.podcast.api.similarity import SimilarityService
+
+        similar_service = None
+        if not args.skip_similar:
+            similar_service = SimilarityService(artifacts_dir=args.artifacts_dir)
+        client = create_app(similarity_service=similar_service).test_client()
         response = client.get("/api/overview")
         body = response.get_json()
         checker.check("GET /api/overview 200", response.status_code == 200)
@@ -244,6 +254,139 @@ def main(argv: list[str] | None = None) -> int:
         body = response.get_json().get("data", {})
         checker.check("主题 lda/0 有 20 个词", len(body.get("terms", [])) == 20)
         checker.check("主题 lda/0 有 3 个代表单集", len(body.get("representatives", [])) == 3)
+
+        print("[7] 任意单集相似推荐")
+        if args.skip_similar:
+            print("  - 跳过（--skip-similar）")
+        else:
+            index = similar_service.load()
+            checker.check("相似度索引 doc_ids = 59,183", len(index.doc_ids) == 59183)
+            checker.check("同 show 标题去重 = 419", index.dedup_dropped == 419)
+            checker.check(
+                "A/B/C 零向量 = 0",
+                all(int(values.sum()) == 0 for values in index.zero_vector.values()),
+            )
+
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT seed_id, episode_uri FROM eval_seeds WHERE run_id = %s ORDER BY seed_id",
+                    (args.run_id,),
+                )
+                seed_rows = cur.fetchall()
+
+            mismatches = []
+            for seed_id, seed_uri in seed_rows:
+                for scheme in "ABC":
+                    result = similar_service.similar(seed_uri, scheme, 10)
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            SELECT candidate_uri, score FROM recommendation_items
+                            WHERE run_id = %s AND seed_id = %s AND scheme = %s
+                            ORDER BY `rank`
+                            """,
+                            (args.run_id, seed_id, scheme),
+                        )
+                        expected = cur.fetchall()
+                    candidates = result.candidates if result else ()
+                    got_uris = [item.episode_uri for item in candidates]
+                    exp_uris = [row[0] for row in expected]
+                    scores_ok = (
+                        result is not None
+                        and len(candidates) == len(expected)
+                        and all(
+                            abs(item.score - float(row[1])) <= 1e-12
+                            for item, row in zip(candidates, expected)
+                        )
+                    )
+                    if got_uris != exp_uris or not scores_ok:
+                        mismatches.append((seed_id, scheme))
+            checker.check(
+                "10 种子 × A/B/C 与冻结 Top10 完全一致",
+                not mismatches,
+                str(mismatches[:3]),
+            )
+
+            response = client.get(
+                f"/api/similar?episode_uri={seed_rows[0][1]}&scheme=A&top_k=10"
+            )
+            body = response.get_json().get("data", {})
+            checker.check("种子 /api/similar basis=frozen_seed", body.get("basis") == "frozen_seed")
+            checker.check("种子 /api/similar 10 条", len(body.get("items", [])) == 10)
+
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT episode_uri FROM episodes
+                    WHERE is_recommendable = 1
+                      AND episode_uri NOT IN (
+                          SELECT episode_uri FROM eval_seeds WHERE run_id = %s
+                      )
+                    LIMIT 1
+                    """,
+                    (args.run_id,),
+                )
+                nonseed_uri = cur.fetchone()[0]
+                cur.execute(
+                    "SELECT show_uri FROM episodes WHERE episode_uri = %s", (nonseed_uri,)
+                )
+                nonseed_show = cur.fetchone()[0]
+
+            response = client.get(
+                f"/api/similar?episode_uri={nonseed_uri}&scheme=A&top_k=10"
+            )
+            body = response.get_json().get("data", {})
+            items = body.get("items", [])
+            checker.check("非种子 /api/similar available", body.get("available") is True)
+            checker.check("非种子 basis=computed_demo", body.get("basis") == "computed_demo")
+            checker.check("非种子 human_evaluated=false", body.get("human_evaluated") is False)
+            checker.check("非种子 10 条", len(items) == 10)
+            checker.check(
+                "非种子无自身",
+                all(item["candidate_uri"] != nonseed_uri for item in items),
+            )
+            checker.check(
+                "非种子 ranks 1..10",
+                [item["rank"] for item in items] == list(range(1, len(items) + 1)),
+            )
+            scores = [item["score"] for item in items]
+            checker.check(
+                "非种子分数非增",
+                all(scores[i] >= scores[i + 1] for i in range(len(scores) - 1)),
+            )
+            if items:
+                with conn.cursor() as cur:
+                    placeholders = ",".join(["%s"] * len(items))
+                    cur.execute(
+                        f"SELECT episode_uri, show_uri FROM episodes WHERE episode_uri IN ({placeholders})",
+                        tuple(item["candidate_uri"] for item in items),
+                    )
+                    candidate_shows = dict(cur.fetchall())
+                checker.check(
+                    "非种子无同 show",
+                    all(
+                        candidate_shows.get(item["candidate_uri"]) != nonseed_show
+                        for item in items
+                    ),
+                )
+
+            with conn.cursor() as cur:
+                cur.execute("SELECT episode_uri FROM episodes WHERE is_english = 0 LIMIT 1")
+                not_english_uri = cur.fetchone()[0]
+                cur.execute(
+                    "SELECT episode_uri FROM episodes WHERE is_english = 1 AND is_recommendable = 0 LIMIT 1"
+                )
+                short_uri = cur.fetchone()[0]
+            response = client.get(f"/api/similar?episode_uri={not_english_uri}")
+            checker.check(
+                "非英文 reason=not_english",
+                response.get_json().get("data", {}).get("reason") == "not_english",
+            )
+            response = client.get(f"/api/similar?episode_uri={short_uri}")
+            checker.check(
+                "文本不足 reason=insufficient_text",
+                response.get_json().get("data", {}).get("reason") == "insufficient_text",
+            )
     except Exception:
         traceback.print_exc()
         conn.close()

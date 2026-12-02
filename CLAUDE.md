@@ -38,5 +38,5 @@
 
 ## 当前进度
 
-阶段 0–5 已完成（G0/G1/G2/G3/G4 通过）：数据事实、MySQL 入库、榜单分析、文本建模与语料冻结（LDA K=15、NMF K=20）、三方案推荐与盲评、原型系统（MySQL 查询层 + Flask API + Vue3/ECharts）。
+阶段 0–5 已完成（G0/G1/G2/G3/G4 通过）：数据事实、MySQL 入库、榜单分析、文本建模与语料冻结（LDA K=15、NMF K=20）、三方案推荐与盲评、原型系统（MySQL 查询层 + Flask API + Vue3/ECharts + 任意可推荐单集相似推荐）。
 下一步：第 7 章《系统实现与测试》。详见 `PROGRESS.md` 第 6 节与 `docs/阶段5运行说明.md`。

@@ -11,14 +11,30 @@ import { decimal, minutes, number, score } from '../utils/format'
 
 const route = useRoute()
 const detail = ref(null)
-const recommendation = ref(null)
+const similar = ref(null)
+const similarLoading = ref(false)
+const similarError = ref('')
+const experimental = ref(null)
+const experimentalLoading = ref(false)
+const experimentalError = ref('')
+const experimentalLoaded = ref(false)
 const scheme = ref('A')
 const loading = ref(true)
-const recLoading = ref(false)
 const error = ref('')
 
 const episode = computed(() => detail.value?.episode || {})
 const isSeed = computed(() => detail.value?.recommendation_status === 'frozen_seed')
+const notRecommendable = computed(
+  () => detail.value?.recommendation_status === 'not_recommendable',
+)
+
+const similarColumns = [
+  { key: 'rank', label: '名次', align: 'right' },
+  { key: 'candidate', label: '候选单集' },
+  { key: 'show_name', label: '节目' },
+  { key: 'release_date', label: '发行日期' },
+  { key: 'score', label: '相似度', align: 'right' },
+]
 
 const recColumns = [
   { key: 'rank', label: '名次', align: 'right' },
@@ -91,31 +107,53 @@ const historyOption = computed(() => {
   }
 })
 
+async function loadSimilar() {
+  similarLoading.value = true
+  similarError.value = ''
+  similar.value = null
+  try {
+    similar.value = await api.similar(route.params.uri, 'A', 10)
+  } catch (err) {
+    similarError.value = err.message
+  } finally {
+    similarLoading.value = false
+  }
+}
+
+async function ensureExperimental() {
+  if (!isSeed.value || experimentalLoaded.value || experimentalLoading.value) return
+  experimentalLoading.value = true
+  experimentalError.value = ''
+  try {
+    experimental.value = await api.recommend(detail.value.frozen_seed.seed_id)
+    experimentalLoaded.value = true
+  } catch (err) {
+    experimentalError.value = err.message
+  } finally {
+    experimentalLoading.value = false
+  }
+}
+
+function onExperimentalToggle(event) {
+  if (event.target.open) ensureExperimental()
+}
+
 async function load() {
   loading.value = true
   error.value = ''
-  recommendation.value = null
+  similar.value = null
+  similarError.value = ''
+  experimental.value = null
+  experimentalLoaded.value = false
   try {
     detail.value = await api.episode(route.params.uri)
-    if (detail.value.recommendation_status === 'frozen_seed') {
-      await loadRecommendation()
+    if (detail.value.recommendation_status !== 'not_recommendable') {
+      await loadSimilar()
     }
   } catch (err) {
     error.value = err.message
   } finally {
     loading.value = false
-  }
-}
-
-async function loadRecommendation() {
-  if (!detail.value?.frozen_seed) return
-  recLoading.value = true
-  try {
-    recommendation.value = await api.recommend(detail.value.frozen_seed.seed_id)
-  } catch (err) {
-    error.value = err.message
-  } finally {
-    recLoading.value = false
   }
 }
 
@@ -131,8 +169,10 @@ onMounted(load)
   <main class="page">
     <div class="page-head">
       <div>
-        <h1>单集详情</h1>
-        <p>查看榜单历史、模型主题分布；冻结种子额外展示 A/B/C 三方案 Top10。</p>
+        <h1>单集详情与相似推荐</h1>
+        <p>
+          以一个播客为起点，按内容相似度推荐 Top10；10 个冻结种子另保留 A/B/C 实验评测。
+        </p>
       </div>
       <RouterLink to="/charts" class="btn">返回榜单</RouterLink>
     </div>
@@ -182,25 +222,81 @@ onMounted(load)
         </div>
       </section>
 
-      <div class="mt-16">
-        <div class="notice" :class="{ warn: !isSeed }">
-          <strong>{{ isSeed ? '冻结种子' : '非冻结种子' }}</strong>
-          <div class="small" style="margin-top: 4px">{{ detail.recommendation_message }}</div>
-          <div v-if="isSeed && detail.frozen_seed" class="small" style="margin-top: 6px">
-            种子 {{ detail.frozen_seed.seed_id }} · 市场 {{ detail.frozen_seed.region }} ·
-            名次档 {{ detail.frozen_seed.rank_tier }} · 主导主题
-            {{ detail.frozen_seed.dominant_topic_label }}（LDA 的 argmax，不是人工题材）
-          </div>
+      <div v-if="isSeed" class="notice mt-16">
+        <strong>冻结种子</strong>
+        <div class="small" style="margin-top: 4px">
+          该单集是 10 个冻结种子之一；下方推荐来自冻结实验的方案 A Top10，参与过人工评测。
+        </div>
+        <div v-if="detail.frozen_seed" class="small" style="margin-top: 6px">
+          种子 {{ detail.frozen_seed.seed_id }} · 市场 {{ detail.frozen_seed.region }} ·
+          名次档 {{ detail.frozen_seed.rank_tier }} · 主导主题
+          {{ detail.frozen_seed.dominant_topic_label }}（LDA 的 argmax，不是人工题材）
         </div>
       </div>
 
-      <div v-if="isSeed" class="section-title">
-        <h2>A/B/C 冻结推荐</h2>
-        <div class="rule"></div>
+      <div v-else-if="notRecommendable" class="notice warn mt-16">
+        <strong>不提供相似推荐</strong>
+        <div class="small" style="margin-top: 4px">{{ detail.recommendation_message }}</div>
       </div>
-      <section v-if="isSeed" class="card">
-        <LoadingBlock v-if="recLoading" text="正在加载冻结推荐…" />
-        <template v-else-if="recommendation">
+
+      <div v-if="!notRecommendable" class="section-title">
+        <h2>相似播客推荐</h2>
+        <div class="rule"></div>
+        <span
+          v-if="similar && similar.available"
+          class="badge"
+          :class="similar.basis === 'frozen_seed' ? 'green' : 'amber'"
+        >
+          {{ similar.basis === 'frozen_seed' ? '冻结实验' : '演示' }}
+        </span>
+      </div>
+
+      <section v-if="!notRecommendable" class="card">
+        <LoadingBlock v-if="similarLoading" text="正在计算相似播客…" />
+        <ErrorBanner v-else-if="similarError" :message="similarError" />
+        <template v-else-if="similar && similar.available">
+          <p class="small muted" style="margin-top: 0">{{ similar.message }}</p>
+          <DataTable
+            :columns="similarColumns"
+            :rows="similar.items"
+            empty-text="没有可展示的相似单集"
+          >
+            <template #rank="{ row }">{{ row.rank }}</template>
+            <template #candidate="{ row }">
+              <RouterLink :to="`/episodes/${encodeURIComponent(row.candidate_uri)}`">
+                {{ row.episode_name || row.candidate_uri }}
+              </RouterLink>
+            </template>
+            <template #score="{ row }">{{ score(row.score) }}</template>
+          </DataTable>
+          <p class="small muted" style="margin-bottom: 0">
+            {{ similar.note }}
+            <span v-if="similar.basis === 'computed_demo'">
+              该结果未参与人工评测，不代表真实收听偏好。
+            </span>
+          </p>
+        </template>
+        <EmptyState
+          v-else-if="similar"
+          :title="similar.label || '不提供相似推荐'"
+          :message="similar.message"
+          tone="warn"
+        />
+      </section>
+
+      <details
+        v-if="isSeed"
+        class="card exp-details mt-16"
+        @toggle="onExperimentalToggle"
+      >
+        <summary>
+          <strong>实验模式：A/B/C 三方案冻结推荐</strong>
+          <span class="badge blue">含人工评分</span>
+          <span class="small muted">展开后加载，仅供实验评测</span>
+        </summary>
+        <LoadingBlock v-if="experimentalLoading" text="正在加载冻结实验数据…" />
+        <ErrorBanner v-else-if="experimentalError" :message="experimentalError" />
+        <template v-else-if="experimental">
           <div class="tabs">
             <button
               v-for="item in ['A', 'B', 'C']"
@@ -209,14 +305,18 @@ onMounted(load)
               :class="{ active: scheme === item }"
               @click="scheme = item"
             >
-              方案 {{ item }} · NDCG {{ decimal(recommendation.evaluation[item].ndcg, 3) }}
+              方案 {{ item }} · NDCG {{ decimal(experimental.evaluation[item].ndcg, 3) }}
             </button>
           </div>
           <div class="small muted" style="margin-bottom: 8px">
-            方案 A = TF-IDF 词项；B = LDA 主题向量；C = NMF 主题向量。分数为余弦相似度，
-            只用于排序；人工分数来自 297 对盲评，缺失时显示 —。
+            方案 A = TF-IDF 词项；B = LDA 主题向量；C = NMF 主题向量。人工分数来自 297 对盲评，
+            缺失时显示 —。该区域是实验口径，不属于产品推荐主流程。
           </div>
-          <DataTable :columns="recColumns" :rows="recommendation.items[scheme]" empty-text="该方案没有推荐记录">
+          <DataTable
+            :columns="recColumns"
+            :rows="experimental.items[scheme]"
+            empty-text="该方案没有推荐记录"
+          >
             <template #rank="{ row }">{{ row.rank }}</template>
             <template #candidate="{ row }">
               <RouterLink :to="`/episodes/${encodeURIComponent(row.candidate_uri)}`">
@@ -225,14 +325,21 @@ onMounted(load)
               <div class="small muted">{{ row.show_name || '—' }}</div>
             </template>
             <template #score="{ row }">{{ score(row.score) }}</template>
-            <template #scheme_mask="{ row }"><span class="badge blue">{{ row.scheme_mask }}</span></template>
+            <template #scheme_mask="{ row }">
+              <span class="badge blue">{{ row.scheme_mask }}</span>
+            </template>
             <template #rel_student="{ row }">{{ row.rel_student ?? '—' }}</template>
             <template #rel_reviewer="{ row }">{{ row.rel_reviewer ?? '—' }}</template>
           </DataTable>
-          <p class="small muted" style="margin-bottom: 0">{{ recommendation.note }}</p>
+          <p class="small muted" style="margin-bottom: 0">{{ experimental.note }}</p>
         </template>
-        <EmptyState v-else title="未加载到推荐结果" message="该种子可能不在当前加载的 run_id 中。" tone="warn" />
-      </section>
+        <EmptyState
+          v-else
+          title="未加载到实验数据"
+          message="该种子可能不在当前加载的 run_id 中。"
+          tone="warn"
+        />
+      </details>
 
       <div class="grid two-col mt-16">
         <section class="card">
