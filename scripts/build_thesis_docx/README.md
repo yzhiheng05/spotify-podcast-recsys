@@ -8,6 +8,7 @@
 - 输入：`thesis/摘要.md`、`thesis/第1章_绪论.md` … `thesis/第8章_总结与展望.md`、`thesis/参考文献.md`
 - 封面信息：本目录 `meta.json`（姓名、学号、专业班级、指导教师、教学单位、题目、日期）
 - 首次使用：复制 `meta.example.json` 为 `meta.json` 并填入个人信息；`meta.json` 已被 `.gitignore` 忽略，不会提交到仓库。
+- 封面校徽与校名图片：`assets/cover_logo.png`（取自学校模板 `附件6-1`）。
 - 输出：`thesis/毕业论文_合稿.docx`
 
 ## 依赖

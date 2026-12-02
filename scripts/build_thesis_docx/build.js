@@ -5,7 +5,7 @@ const {
   ImageRun, Header, Footer, PageNumber, TableOfContents, HeadingLevel,
   AlignmentType, BorderStyle, WidthType, LineRuleType, SectionType,
   PageBreak, LeaderType, VerticalAlign, TabStopType, TabStopPosition,
-  TableLayoutType,
+  TableLayoutType, UnderlineType,
 } = require("docx");
 const { estimatePageNumbersWith } = require("docx/layout");
 
@@ -15,8 +15,10 @@ const DATA = JSON.parse(
 );
 
 const FONT = { ascii: "Times New Roman", eastAsia: "宋体", hAnsi: "Times New Roman" };
-const FANGSONG = { ascii: "FangSong", eastAsia: "仿宋", hAnsi: "FangSong" };
+const FANGSONG = { ascii: "仿宋", eastAsia: "仿宋", hAnsi: "仿宋" };
+const HEITI = { ascii: "黑体", eastAsia: "黑体", hAnsi: "黑体" };
 const TNR = "Times New Roman";
+const COVER_LOGO = path.join(__dirname, "assets", "cover_logo.png");
 
 const PAGE = {
   size: { width: 11906, height: 16838 },
@@ -222,21 +224,109 @@ function emptyHeaderFooter() {
   };
 }
 
-function cover() {
-  const p = (text, size, font, after = 0) => new Paragraph({
-    alignment: AlignmentType.CENTER,
-    spacing: { before: 0, after, line: 360, lineRule: LineRuleType.AUTO },
-    children: [run(text, { size, font })],
+function coverRun(text, size, font, underline = false) {
+  const attrs = { text, font, size };
+  if (underline) attrs.underline = { type: UnderlineType.SINGLE };
+  return new TextRun(attrs);
+}
+
+function coverInfoRow(label, value) {
+  return new TableRow({
+    children: [
+      new TableCell({
+        width: { size: 1800, type: WidthType.DXA },
+        borders: { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER },
+        margins: { top: 0, bottom: 0, left: 0, right: 0 },
+        children: [new Paragraph({
+          spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+          children: [coverRun(label, 30, HEITI)],
+        })],
+      }),
+      new TableCell({
+        width: { size: 5200, type: WidthType.DXA },
+        borders: { top: NO_BORDER, bottom: SINGLE, left: NO_BORDER, right: NO_BORDER },
+        margins: { top: 0, bottom: 0, left: 0, right: 0 },
+        verticalAlign: VerticalAlign.CENTER,
+        children: [new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+          children: [coverRun(value, 32, FANGSONG)],
+        })],
+      }),
+    ],
   });
+}
+
+function coverInfoTable() {
+  return new Table({
+    rows: [
+      coverInfoRow("姓名学号", `${DATA.meta.name}  ${DATA.meta.student_id}`),
+      coverInfoRow("专业班级", DATA.meta.major_class),
+      coverInfoRow("指导教师", DATA.meta.advisor),
+      coverInfoRow("教学单位", DATA.meta.department),
+    ],
+    width: { size: 7000, type: WidthType.DXA },
+    columnWidths: [1800, 5200],
+    layout: TableLayoutType.FIXED,
+    alignment: AlignmentType.CENTER,
+    borders: {
+      top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER,
+      insideHorizontal: NO_BORDER, insideVertical: NO_BORDER,
+    },
+  });
+}
+
+function cover() {
+  const title = DATA.meta.title;
+  const splitAt = title.indexOf("播客");
+  const split = splitAt > 0 ? splitAt : Math.max(1, title.length - 7);
+  const blank = (n) => Array.from({ length: n }, () => new Paragraph({
+    spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+    children: [],
+  }));
   return [
-    new Paragraph({ spacing: { before: 600, after: 0 }, children: [] }),
-    p("2027届本科毕业论文（设计）", 44, FANGSONG, 600),
-    p("题  目：" + DATA.meta.title, 44, FANGSONG, 900),
-    p("姓名学号    " + DATA.meta.name + "  " + DATA.meta.student_id, 32, FANGSONG, 120),
-    p("专业班级    " + DATA.meta.major_class, 32, FANGSONG, 120),
-    p("指导教师    " + DATA.meta.advisor, 32, FANGSONG, 120),
-    p("教学单位    " + DATA.meta.department, 32, FANGSONG, 600),
-    p(DATA.meta.date || "二〇二七年五月", 32, FANGSONG, 0),
+    new Paragraph({ spacing: { before: 300, after: 0 }, children: [] }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 0, after: 0, line: 360, lineRule: LineRuleType.AUTO },
+      children: [new ImageRun({
+        data: fs.readFileSync(COVER_LOGO),
+        transformation: { width: 364, height: 64 },
+        type: "png",
+      })],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { before: 120, after: 0, line: 360, lineRule: LineRuleType.AUTO },
+      children: [coverRun("2027届本科毕业论文（设计）", 72, HEITI)],
+    }),
+    ...blank(2),
+    new Paragraph({
+      spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+      indent: { firstLine: 1320 },
+      children: [
+        coverRun("题 目：", 44, HEITI),
+        coverRun(" ", 44, FANGSONG, true),
+        coverRun(title.slice(0, split), 44, FANGSONG, true),
+        coverRun("  ", 44, FANGSONG, true),
+      ],
+    }),
+    new Paragraph({
+      spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+      indent: { firstLine: 1920 },
+      children: [
+        coverRun(title.slice(split), 44, FANGSONG, true),
+        coverRun("  ", 44, FANGSONG, true),
+      ],
+    }),
+    ...blank(2),
+    coverInfoTable(),
+    ...blank(2),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+      children: [coverRun(DATA.meta.date || "二〇二七年五月", 32, HEITI)],
+    }),
   ];
 }
 
