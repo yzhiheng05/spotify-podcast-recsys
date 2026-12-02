@@ -233,9 +233,28 @@ def main() -> None:
         )
 
     reviewer = load_scored(args.reviewer) if args.reviewer else None
-    scored.to_csv(eval_dir / "scores_student.csv", index=False, encoding="utf-8-sig")
+    # 只读输入，不再回写 scores_student.csv / scores_reviewer.csv。
+    # 曾经的 bug：把 --scores 传进来的文件无条件复制成 scores_student.csv，
+    # 导致用复核文件做敏感性分析时会覆盖掉学生原始评分（2026-12-02 事故）。
+    # 现在所有落盘产物都带角色前缀；输入文件原样保留。
+    scored.to_csv(eval_dir / "scores_used_student.csv", index=False, encoding="utf-8-sig")
     if reviewer is not None:
-        reviewer.to_csv(eval_dir / "scores_reviewer.csv", index=False, encoding="utf-8-sig")
+        reviewer.to_csv(
+            eval_dir / "scores_used_reviewer.csv", index=False, encoding="utf-8-sig"
+        )
+
+    # 输入文件被改动时会在这里被抓住，避免“同一路径既是输入又是输出”
+    for path in filter(None, [args.scores, args.reviewer]):
+        if Path(path).resolve() in {
+            (eval_dir / "scores_student.csv").resolve(),
+            (eval_dir / "scores_reviewer.csv").resolve(),
+            (eval_dir / "scores_used_student.csv").resolve(),
+            (eval_dir / "scores_used_reviewer.csv").resolve(),
+        }:
+            raise SystemExit(
+                f"输入文件 {path} 位于评测输出目录内，可能被误覆盖；"
+                "请先把原始评分复制到 eval/ 之外再运行"
+            )
 
     pair_map = pd.read_csv(
         eval_dir / "pair_map.csv", encoding="utf-8-sig", keep_default_na=False
