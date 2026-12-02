@@ -262,7 +262,7 @@ artifacts/20261201-stage1-136d6ea/
 - [x] 选定 LDA K=15、NMF K=20，依据写入 `models/selection.json`。
 - [x] 导出 `topic_terms.csv`、`episode_topics.npy`、模型文件、`k_selection.csv`。
 - [x] `corpus.parquet` 冻结，SHA-256 记录在 `corpus/stats.json`。
-- [ ] 第 5 章初稿未写（本轮计划不含）。
+- [ ] 第 5 章（文本挖掘与内容表示）初稿未写（本轮计划不含）。
 
 阶段 4（三方案推荐 + 盲评）：
 
@@ -287,8 +287,23 @@ artifacts/20261201-stage1-136d6ea/
   | 第 2 轮 | 85/139/73 | 0.730 / 0.740 / 0.680 | 0.820 / 0.352 / 0.325 | 61 / 8 / 6 |
   | 第 3 轮（正式） | 81/133/83 | 0.800 / 0.730 / 0.660 | 0.880 / 0.353 / 0.351 | 62 / 10 / 13 |
   - NDCG 排序三轮一致（A > B > C）；P@10 排序在第 2 轮翻转为 B > A > C，说明 P@10 对本任务区分度不足。
+    注意：用复核分单独重算时为 A > C > B，故 **B 与 C 的相对次序不稳定，论文不对二者排序下结论**。
 - [x] **正式指标已生成**：`eval/metrics.json`、`eval/report.md`（第 3 轮评分 + 复核分），
   `scores_sha256` = `3fba95a4…`；`eval/metrics_reviewer_only.json` 为复核分单独重算的敏感性分析。
+
+### 第 6 章初稿（2026-12-02）
+
+- [x] **章号更正**：开题报告的八章结构里，推荐实验章是**第 6 章**（第 5 章为「文本挖掘与内容表示」；
+  冻结协议也两次写「论文第6章」）。`docs/第5章写作提纲.md` 已改名 `docs/第6章写作提纲.md`，
+  内部编号 5.x 全部改为 6.x。
+- [x] **正文初稿**：`thesis/第6章_内容推荐方案对比实验.md`（正文约 4,035 中文字符）。
+  源文件为 `thesis/_第6章模板.md`，表格由脚本生成，**改正文请改模板后重跑**：
+  `.venv/bin/python scripts/build_ch6.py`。
+- [x] **插图**：`scripts/make_figures_ch6.py` 生成 `fig6_1_per_seed_ndcg.png`（逐种子 NDCG）
+  与 `fig6_2_topic_alignment.png`（强相关比例 + B 方案按主题），同时复制到 `thesis/figures/`。
+- [x] **数字核对**：`scripts/verify_ch6.py`，30 项断言全部通过（表格逐字比对 + 正文关键数字现场取值）。
+- 核心结论：A 在 NDCG 上稳定居首（0.880）；P@10 三者接近且排序不稳；B 的候选 94% 与种子同主导主题，
+  但其中仅 11% 判为「同一事件」。
 
 阶段 4 的补充口径（未改协议正文）见 `docs/阶段4运行说明.md`。
 新增代码：`src/podcast/recommend/{pool,seeds,rank,sheet}.py`、`scripts/build_recommend.py`；测试 54 个，全量 87 个离线约 2 秒。
@@ -317,7 +332,7 @@ artifacts/20261201-stage1-136d6ea/
 - [ ] 2026-12-02 评分覆盖事故：`scores_student.csv` / `scores_reviewer.csv` 现均为复核版 103/182/12，逐对原始分已不可恢复；归档见 `eval/_archive_20261202/`。正式结果是第 3 轮，见 `eval/review_round2_*.csv`。
 - [ ] **评分工具使用**：评分时用机器翻译辅助理解英文标题与简介；0/1/2 判定由评分人作出。论文须写明。
 - [x] 主题数 K 已选：LDA=15、NMF=20，见 `artifacts/20261201-stage3-3809e04/models/selection.json`。
-- [ ] 第 5 章初稿未写；需另立任务。
+- [ ] 第 5 章（文本挖掘与内容表示）初稿未写；需另立任务。
 - [x] 候选池大小 N 已计算：**59,183**，见 `recommend/candidates.json`。
 - [ ] 人工评分未开始；先试评 5 对（`eval/trial_sheet.csv`）对口径。
 - [ ] 前端尚未开始；阶段 5 再动。
