@@ -5,9 +5,9 @@
 
 - 项目根目录：`/Users/yzh/thesis/podcast_system`
 - 原始数据：`/Users/yzh/thesis/top_podcasts.csv`（软链到 `data/raw/top_podcasts.csv`）
-- 最近更新：2026-12-01
-- 当前阶段：**阶段 4 推荐与盲评表已生成（等待人工评分）；指标代码已就绪**
-- 当前分支：`main`，HEAD `e79c7ea`（阶段 4 产物尚未提交，在 stage-3 run 目录 `20261201-stage3-3809e04` 下新增 `recommend/`、`eval/` 子目录）
+- 最近更新：2026-12-02
+- 当前阶段：**阶段 0–4 已完成；第 3、5、6 章正文初稿完成；第 4 章待写**
+- 当前分支：`main`，HEAD `d852d9e`（第 3 章本轮以新文件提交）
 
 ---
 
@@ -262,7 +262,7 @@ artifacts/20261201-stage1-136d6ea/
 - [x] 选定 LDA K=15、NMF K=20，依据写入 `models/selection.json`。
 - [x] 导出 `topic_terms.csv`、`episode_topics.npy`、模型文件、`k_selection.csv`。
 - [x] `corpus.parquet` 冻结，SHA-256 记录在 `corpus/stats.json`。
-- [ ] 第 5 章（文本挖掘与内容表示）初稿未写（本轮计划不含）。
+- [x] 第 5 章（文本挖掘与内容表示）初稿完成（2026-12-02）。
 
 阶段 4（三方案推荐 + 盲评）：
 
@@ -305,6 +305,20 @@ artifacts/20261201-stage1-136d6ea/
 - 核心结论：A 在 NDCG 上稳定居首（0.880）；P@10 三者接近且排序不稳；B 的候选 94% 与种子同主导主题，
   但其中仅 11% 判为「同一事件」。
 
+### 第 3 章初稿（2026-12-02）
+
+- [x] 正文 `thesis/第3章_数据获取与预处理.md`，源文件 `thesis/_第3章模板.md`；9 张表、2 张图。
+- [x] 脚本：`scripts/build_ch3.py`、`scripts/make_figures_ch3.py`、`scripts/verify_ch3.py`。
+  `verify_ch3.py` 87 项断言全部通过；build 连跑两次生成稿 SHA-256 一致。
+- [x] 图：`thesis/figures/fig3_1_coverage.png`（六市场×290 日覆盖/缺档）、
+  `fig3_2_text_length.png`（清洗前后简介长度与建模词项数）；图元数据
+  `artifacts/20261201-211247-03902ee/figures/figures_ch3.json`。
+- [x] 口径按实现写，并在 3.10 集中说明三处与协议文字的差异：
+  可推荐判定实际为「英文且建模文本 ≥ 8 个词项（含停用词）」；模板句去重另有 `min_len=20`；
+  47,595 是「语言列表中含 `en` 代码」，不是「严格 `['en']`」。
+- [x] 旧稿中「8 个 showUri 节目名为空」不在 facts.json，改为「窗口内 19 条上榜记录的 `show.name` 为空」。
+- 未改 `docs/实验协议.md`，未改任何冻结数字，未覆盖旧 run_id。
+
 阶段 4 的补充口径（未改协议正文）见 `docs/阶段4运行说明.md`。
 新增代码：`src/podcast/recommend/{pool,seeds,rank,sheet}.py`、`scripts/build_recommend.py`；测试 54 个，全量 87 个离线约 2 秒。
 
@@ -336,7 +350,8 @@ artifacts/20261201-stage1-136d6ea/
 - [x] 候选池大小 N 已计算：**59,183**，见 `recommend/candidates.json`。
 - [ ] 人工评分未开始；先试评 5 对（`eval/trial_sheet.csv`）对口径。
 - [ ] 前端尚未开始；阶段 5 再动。
-- [ ] 论文第 3、4 章文字尚未起草。
+- [x] 第 3 章（数据获取与预处理）初稿完成（2026-12-02），9 表 2 图，`verify_ch3.py` 87 项通过。
+- [ ] 第 4 章（榜单格局与内容特征分析）文字尚未起草。
 - [ ] 附件 4 开题时间与附件 3 封面日期（2026-11-12）需一致；签字栏待签（与代码无关）。
 
 ---
