@@ -162,11 +162,18 @@ def topic_breakdown(
     xs = np.arange(len(topics))
     ax2.bar(xs, by_topic["mean_rel"].to_numpy(), color="#c55a11", width=0.6)
     for i, (tid, row) in enumerate(by_topic.iterrows()):
-        ax2.text(i, row["mean_rel"] + 0.05, f"{int(row['twos'])}×2", ha="center", fontsize=7, color="#404040")
+        ax2.text(
+            i,
+            row["mean_rel"] + 0.05,
+            f"{int(row['twos'])}/{int(row['n'])}",
+            ha="center",
+            fontsize=7,
+            color="#404040",
+        )
     ax2.set_xticks(xs, [f"T{t:02d}" for t in topics])
     ax2.set_ylabel("Mean relevance (B scheme)")
     ax2.set_ylim(0, 1.6)
-    ax2.set_title("B scheme by seed's dominant LDA topic (labels: count of rel=2)")
+    ax2.set_title("B scheme by seed's dominant LDA topic (labels: episodes rated 2 / total)")
 
     fig.tight_layout()
     save(fig, out / "fig6_2_topic_alignment.png")

@@ -111,6 +111,8 @@ def main() -> None:
     missing = facts["missing_dates_count"]
     run_start, run_end, run_days = longest_run(facts["missing_dates"])
     und = next(row["episodes"] for row in facts["languages"] if row["lang"] == "und")
+    lang_rows = sum(row["episodes"] for row in facts["languages"])
+    lang_null = lang["episodes_lang_null"]
 
     # 原始文件
     expect("原始记录", f"共 {overall['rows_total']:,} 条记录")
@@ -139,8 +141,13 @@ def main() -> None:
 
     # 语言与文本
     expect("英文宽口径", f"有 {lang['episodes_with_en']:,} 个英文单集，占 {lang['episodes_with_en'] / episodes * 100:.2f}%")
-    expect("含 en 代码与变体", f"其中语言列表中含 `en` 代码的 {lang['episodes_strict_en']:,} 个，只含 `en-*` 地区变体的 {variants:,} 个")
-    expect("语言多标签", "同一单集可能带多个语言标签，因此各行不是互斥分类，占比之和大于 100%")
+    expect("单标签等价", f"窗口内 {episodes:,} 个单集都只带一个语言标签")
+    expect("含 en 与变体", f"其中标签为 `en` 的 {lang['episodes_strict_en']:,} 个，标签为 `en-*` 地区变体的 {variants:,} 个")
+    expect("语言单标签", "按每个单集的主语言标签统计，一个单集只计一次，各行互斥")
+    expect(
+        "语言行合计",
+        f"{episodes:,} 个单集中，{lang_rows:,} 个有语言标签，{lang_null} 个标签为空，后者并入“其他／缺失”一行",
+    )
     expect("地区变体占比", f"地区变体占英文单集的 {variants / lang['episodes_with_en'] * 100:.2f}%（{variants:,} / {lang['episodes_with_en']:,}）")
     expect("空语言与 und", f"语言标签为空 {lang['episodes_lang_null']} 个、und {und} 个")
     expect("开题报告 60,700", "开题报告写英文单集 60,700 个")
@@ -184,11 +191,12 @@ def main() -> None:
     expect("幂等性", "连续执行两次入库，三张表行数不变")
     expect("幂等证据", "没有单独落盘为 JSON 产物")
 
-    # 3.10 三处口径说明
+    # 3.10 口径说明
     expect("口径一", "可推荐判定在代码中实际执行为“英文且建模文本至少 8 个词项”，词项计数包含停用词")
     expect("口径一未实现", "协议中“至少含 1 个非停用词”的条件没有单独实现")
     expect("口径二", "模板句去重除频次门槛外，还要求句子长度不少于 20 字符")
-    expect("口径三", "“语言列表中含 `en` 代码”的 47,595 个单集，与“严格只有 `en` 一个标签”并不等价")
+    expect("口径三", "“语言列表中含 `en` 代码”与“标签为 `en`”在本数据上等价")
+    expect("口径三多标签", "未出现 `['en','es']` 这类多标签记录")
     expect("入库方式", "入库采用主键冲突时更新的写入方式")
 
     # ---------- 3. 图与构建卫生 ----------
