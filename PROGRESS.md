@@ -90,6 +90,19 @@ python scripts/finalize_topics.py --run-id <run_id> --lda-k <K> --nmf-k <K>
 
 # 最小竖切
 python scripts/smoke_tfidf.py --run-id <run_id>
+
+# 阶段 5：装载冻结产物到 MySQL（约 20 秒；幂等）
+python scripts/load_stage5.py --check-only
+python scripts/load_stage5.py
+
+# 阶段 5：启动 API（5001）与前端（5173）
+python scripts/run_api.py --env-file .env
+cd frontend && npm install && npm run dev
+
+# 阶段 5：验收
+python -m pytest -q
+python scripts/smoke_stage5.py --env-file .env
+cd frontend && npm run build
 ```
 
 ---
