@@ -1,0 +1,162 @@
+[
+  {
+    "key": "roder2015",
+    "legacy_no": null,
+    "lang": "en",
+    "type": "C",
+    "authors": "Röder M, Both A, Hinneburg A",
+    "title": "Exploring the space of topic coherence measures",
+    "container": "Proceedings of the 8th ACM International Conference on Web Search and Data Mining",
+    "year": 2015,
+    "volume": null,
+    "issue": null,
+    "pages": "399-408",
+    "publisher": "ACM",
+    "place": "New York",
+    "doi": "10.1145/2684822.2685324",
+    "url": null,
+    "accessed": null,
+    "raw": "Röder M, Both A, Hinneburg A. Exploring the space of topic coherence measures[C]//Proceedings of the 8th ACM International Conference on Web Search and Data Mining. New York: ACM, 2015: 399-408. DOI: 10.1145/2684822.2685324.",
+    "gbt_body": "Röder M, Both A, Hinneburg A. Exploring the space of topic coherence measures[C]//Proceedings of the 8th ACM International Conference on Web Search and Data Mining. New York: ACM, 2015: 399-408. DOI: 10.1145/2684822.2685324.",
+    "is_foreign": true,
+    "is_recent": false,
+    "source_kind": "manual",
+    "verification": {
+      "status": "verified_bibliographic",
+      "checked_on": "2026-12-02",
+      "sources": [
+        "https://api.crossref.org/works/10.1145/2684822.2685324"
+      ],
+      "boundary": "c_v 主题一致性方法的出处；不用于支持 K 的选择结果本身。"
+    },
+    "citation_note": "1.2.3, 1.3.1"
+  },
+  {
+    "key": "cohen1960",
+    "legacy_no": null,
+    "lang": "en",
+    "type": "J",
+    "authors": "Cohen J",
+    "title": "A coefficient of agreement for nominal scales",
+    "container": "Educational and Psychological Measurement",
+    "year": 1960,
+    "volume": "20",
+    "issue": "1",
+    "pages": "37-46",
+    "publisher": null,
+    "place": null,
+    "doi": "10.1177/001316446002000104",
+    "url": null,
+    "accessed": null,
+    "raw": "Cohen J. A coefficient of agreement for nominal scales[J]. Educational and Psychological Measurement, 1960, 20(1): 37-46. DOI: 10.1177/001316446002000104.",
+    "gbt_body": "Cohen J. A coefficient of agreement for nominal scales[J]. Educational and Psychological Measurement, 1960, 20(1): 37-46. DOI: 10.1177/001316446002000104.",
+    "is_foreign": true,
+    "is_recent": false,
+    "source_kind": "manual",
+    "verification": {
+      "status": "verified_bibliographic",
+      "checked_on": "2026-12-02",
+      "sources": [
+        "https://api.crossref.org/works/10.1177/001316446002000104"
+      ],
+      "boundary": "Cohen's kappa 的方法出处；不用于解释具体 kappa 值的高低。"
+    },
+    "citation_note": "1.2.3, 1.3.1, 1.4"
+  },
+  {
+    "key": "landis1977",
+    "legacy_no": null,
+    "lang": "en",
+    "type": "J",
+    "authors": "Landis J R, Koch G G",
+    "title": "The measurement of observer agreement for categorical data",
+    "container": "Biometrics",
+    "year": 1977,
+    "volume": "33",
+    "issue": "1",
+    "pages": "159-174",
+    "publisher": null,
+    "place": null,
+    "doi": "10.2307/2529310",
+    "url": null,
+    "accessed": null,
+    "raw": "Landis J R, Koch G G. The measurement of observer agreement for categorical data[J]. Biometrics, 1977, 33(1): 159-174. DOI: 10.2307/2529310.",
+    "gbt_body": "Landis J R, Koch G G. The measurement of observer agreement for categorical data[J]. Biometrics, 1977, 33(1): 159-174. DOI: 10.2307/2529310.",
+    "is_foreign": true,
+    "is_recent": false,
+    "source_kind": "manual",
+    "verification": {
+      "status": "verified_bibliographic",
+      "checked_on": "2026-12-02",
+      "sources": [
+        "https://api.crossref.org/works/10.2307/2529310"
+      ],
+      "boundary": "kappa 值分档解释的出处；不用于证明评分本身有效。"
+    },
+    "citation_note": "1.2.3, 1.3.1, 1.4"
+  },
+  {
+    "key": "wirth2000",
+    "legacy_no": null,
+    "lang": "en",
+    "type": "C",
+    "authors": "Wirth R, Hipp J",
+    "title": "CRISP-DM: Towards a standard process model for data mining",
+    "container": "Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining",
+    "year": 2000,
+    "volume": null,
+    "issue": null,
+    "pages": "29-39",
+    "publisher": "Practical Application Company",
+    "place": "London",
+    "doi": null,
+    "url": "https://business-analytics-for-agriculture.yuvijen.com/references.html",
+    "accessed": "2026-12-02",
+    "raw": "Wirth R, Hipp J. CRISP-DM: Towards a standard process model for data mining[C]//Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining. London: Practical Application Company, 2000: 29-39.",
+    "gbt_body": "Wirth R, Hipp J. CRISP-DM: Towards a standard process model for data mining[C]//Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining. London: Practical Application Company, 2000: 29-39.",
+    "is_foreign": true,
+    "is_recent": false,
+    "source_kind": "manual",
+    "verification": {
+      "status": "verified_bibliographic",
+      "checked_on": "2026-12-02",
+      "sources": [
+        "https://business-analytics-for-agriculture.yuvijen.com/references.html"
+      ],
+      "boundary": "CRISP-DM 过程模型的出处；页码在不同记录中有 29-39 与 29-40 两种，本文取 29-39。"
+    },
+    "citation_note": "1.1.2, 1.3.1"
+  },
+  {
+    "key": "rashid2023",
+    "legacy_no": null,
+    "lang": "en",
+    "type": "J",
+    "authors": "Rashid J, Kim J, Hussain A, et al.",
+    "title": "WETM: A word embedding-based topic model with modified collapsed Gibbs sampling for short text",
+    "container": "Pattern Recognition Letters",
+    "year": 2023,
+    "volume": "172",
+    "issue": null,
+    "pages": "158-164",
+    "publisher": null,
+    "place": null,
+    "doi": "10.1016/j.patrec.2023.06.007",
+    "url": null,
+    "accessed": null,
+    "raw": "Rashid J, Kim J, Hussain A, et al. WETM: A word embedding-based topic model with modified collapsed Gibbs sampling for short text[J]. Pattern Recognition Letters, 2023, 172: 158-164. DOI: 10.1016/j.patrec.2023.06.007.",
+    "gbt_body": "Rashid J, Kim J, Hussain A, et al. WETM: A word embedding-based topic model with modified collapsed Gibbs sampling for short text[J]. Pattern Recognition Letters, 2023, 172: 158-164. DOI: 10.1016/j.patrec.2023.06.007.",
+    "is_foreign": true,
+    "is_recent": true,
+    "source_kind": "manual",
+    "verification": {
+      "status": "verified_bibliographic",
+      "checked_on": "2026-12-02",
+      "sources": [
+        "https://api.crossref.org/works/10.1016/j.patrec.2023.06.007"
+      ],
+      "boundary": "短文本主题模型方法出处；只用于支撑短文本稀疏问题，不引用其具体性能。"
+    },
+    "citation_note": "1.1.1, 1.1.2, 1.2.1, 1.2.2, 1.2.3"
+  }
+]

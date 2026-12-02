@@ -1,0 +1,217 @@
+{
+  "chapters": [
+    {
+      "file": "thesis/_第1章模板.md",
+      "no": 1,
+      "sha256": "1bbbb73555995f2658714b1f3a8fbe66a93020b5da5301fe49743fee380acf2d"
+    },
+    {
+      "file": "thesis/_第3章模板.md",
+      "no": 3,
+      "sha256": "23100da0657e7e62588b11cc285b99758f4ad37f26f268aaf0565f9725efd1ea"
+    },
+    {
+      "file": "thesis/_第4章模板.md",
+      "no": 4,
+      "sha256": "264bd7de1791a6d4f143885a9022661086164ad610970cd1966a88116e2b7701"
+    },
+    {
+      "file": "thesis/_第5章模板.md",
+      "no": 5,
+      "sha256": "53f7c15164ff78d1cf95154d82ae26e619f5665066ca8c1660eeb2cfd5668a6d"
+    },
+    {
+      "file": "thesis/_第6章模板.md",
+      "no": 6,
+      "sha256": "1bc15ba38f2481fd9d178e0aab8333302a3b82c7f406267ad3107f92dc99dcd2"
+    }
+  ],
+  "hash": "399315efda2a006c3446a6e5e50aafced09134bd50c6f45405050ee484f904de",
+  "order": [
+    {
+      "count": 2,
+      "first_chapter": 1,
+      "first_offset": 340,
+      "key": "bookpodcast2024",
+      "n": 1
+    },
+    {
+      "count": 2,
+      "first_chapter": 1,
+      "first_offset": 340,
+      "key": "earphone2024",
+      "n": 2
+    },
+    {
+      "count": 2,
+      "first_chapter": 1,
+      "first_offset": 494,
+      "key": "kaggle2026",
+      "n": 3
+    },
+    {
+      "count": 3,
+      "first_chapter": 1,
+      "first_offset": 974,
+      "key": "ricci2022",
+      "n": 4
+    },
+    {
+      "count": 3,
+      "first_chapter": 1,
+      "first_offset": 974,
+      "key": "sarwar2001",
+      "n": 5
+    },
+    {
+      "count": 5,
+      "first_chapter": 1,
+      "first_offset": 1076,
+      "key": "salton1988",
+      "n": 6
+    },
+    {
+      "count": 4,
+      "first_chapter": 1,
+      "first_offset": 1076,
+      "key": "lda2003",
+      "n": 7
+    },
+    {
+      "count": 4,
+      "first_chapter": 1,
+      "first_offset": 1076,
+      "key": "nmf1999",
+      "n": 8
+    },
+    {
+      "count": 3,
+      "first_chapter": 1,
+      "first_offset": 1218,
+      "key": "fan2023",
+      "n": 9
+    },
+    {
+      "count": 3,
+      "first_chapter": 1,
+      "first_offset": 1262,
+      "key": "tian2024",
+      "n": 10
+    },
+    {
+      "count": 2,
+      "first_chapter": 1,
+      "first_offset": 1319,
+      "key": "raharjo2024",
+      "n": 11
+    },
+    {
+      "count": 2,
+      "first_chapter": 1,
+      "first_offset": 1375,
+      "key": "bangde2025",
+      "n": 12
+    },
+    {
+      "count": 5,
+      "first_chapter": 1,
+      "first_offset": 1632,
+      "key": "qiang2022",
+      "n": 13
+    },
+    {
+      "count": 5,
+      "first_chapter": 1,
+      "first_offset": 1632,
+      "key": "rashid2023",
+      "n": 14
+    },
+    {
+      "count": 2,
+      "first_chapter": 1,
+      "first_offset": 2231,
+      "key": "wirth2000",
+      "n": 15
+    },
+    {
+      "count": 1,
+      "first_chapter": 1,
+      "first_offset": 3449,
+      "key": "gnncf2024",
+      "n": 16
+    },
+    {
+      "count": 1,
+      "first_chapter": 1,
+      "first_offset": 3489,
+      "key": "kgrec2023",
+      "n": 17
+    },
+    {
+      "count": 1,
+      "first_chapter": 1,
+      "first_offset": 3540,
+      "key": "multisource2024",
+      "n": 18
+    },
+    {
+      "count": 1,
+      "first_chapter": 1,
+      "first_offset": 3673,
+      "key": "twenmf2023",
+      "n": 19
+    },
+    {
+      "count": 3,
+      "first_chapter": 1,
+      "first_offset": 4752,
+      "key": "jarvelin2002",
+      "n": 20
+    },
+    {
+      "count": 3,
+      "first_chapter": 1,
+      "first_offset": 4752,
+      "key": "cohen1960",
+      "n": 21
+    },
+    {
+      "count": 3,
+      "first_chapter": 1,
+      "first_offset": 4752,
+      "key": "landis1977",
+      "n": 22
+    },
+    {
+      "count": 2,
+      "first_chapter": 1,
+      "first_offset": 4752,
+      "key": "roder2015",
+      "n": 23
+    }
+  ],
+  "policy": {
+    "compress_ranges": true,
+    "mode": "append_only",
+    "recent_window": [
+      2022,
+      2026
+    ],
+    "style": "sup"
+  },
+  "pool_sha256": "6543431f93f0d3de611b2867ea5f462ddf72076e8eada7268279a6a8c86a0553",
+  "schema_version": 1,
+  "stats": {
+    "chinese": 6,
+    "foreign": 17,
+    "pending": 0,
+    "recent": 14,
+    "recent_ratio": 0.6086956521739131,
+    "recent_window": [
+      2022,
+      2026
+    ],
+    "total": 23,
+    "verified": 23
+  }
+}

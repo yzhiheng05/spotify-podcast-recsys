@@ -1,0 +1,19 @@
+{
+  "figure": "fig1_1_technical_route.png",
+  "sha256": "a53b87dad016af9ed1f865c746017d8e5753436f1dce4db910743d36aa7f9797",
+  "dpi": 300,
+  "figsize_inches": [
+    7.0,
+    9.2
+  ],
+  "font": "DejaVu Sans (English labels)",
+  "nodes": [
+    "Data source",
+    "Cleaning, deduplication, MySQL",
+    "Chart analysis",
+    "Text preprocessing",
+    "Representation and topic models",
+    "Three-scheme recommendation",
+    "System and evaluation"
+  ]
+}

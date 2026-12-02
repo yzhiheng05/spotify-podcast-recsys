@@ -1,0 +1,556 @@
+{
+  "entries": [
+    {
+      "citation_note": null,
+      "gbt_body": "范明献,王璟璇.书业播客的用户画像、使用行为及其动机——基于深度访谈与问卷调查的分析[J].中国编辑,2024,(12):52-59.",
+      "is_foreign": false,
+      "is_recent": true,
+      "key": "bookpodcast2024",
+      "lang": "zh",
+      "legacy_no": 1,
+      "raw": "[1] 范明献,王璟璇.书业播客的用户画像、使用行为及其动机——基于深度访谈与问卷调查的分析[J].中国编辑,2024,(12):52-59.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2024
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "胡心睿.“耳朵经济”复兴背景下人的主体性回归趋向研究——基于中文播客听众的收听行为分析[J].新媒体研究,2024,10(08):78-82.",
+      "is_foreign": false,
+      "is_recent": true,
+      "key": "earphone2024",
+      "lang": "zh",
+      "legacy_no": 2,
+      "raw": "[2] 胡心睿.“耳朵经济”复兴背景下人的主体性回归趋向研究——基于中文播客听众的收听行为分析[J].新媒体研究,2024,10(08):78-82.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2024
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Salton G, Buckley C. Term-weighting approaches in automatic text retrieval[J]. Information Processing & Management, 1988, 24(5): 513-523.",
+      "is_foreign": true,
+      "is_recent": false,
+      "key": "salton1988",
+      "lang": "en",
+      "legacy_no": 3,
+      "raw": "[3] Salton G, Buckley C. Term-weighting approaches in automatic text retrieval[J]. Information Processing & Management, 1988, 24(5): 513-523.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 1988
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Blei D M, Ng A Y, Jordan M I. Latent Dirichlet allocation[J]. Journal of Machine Learning Research, 2003, 3: 993-1022.",
+      "is_foreign": true,
+      "is_recent": false,
+      "key": "lda2003",
+      "lang": "en",
+      "legacy_no": 4,
+      "raw": "[4] Blei D M, Ng A Y, Jordan M I. Latent Dirichlet allocation[J]. Journal of Machine Learning Research, 2003, 3: 993-1022.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2003
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Lee D D, Seung H S. Learning the parts of objects by non-negative matrix factorization[J]. Nature, 1999, 401(6755): 788-791.",
+      "is_foreign": true,
+      "is_recent": false,
+      "key": "nmf1999",
+      "lang": "en",
+      "legacy_no": 5,
+      "raw": "[5] Lee D D, Seung H S. Learning the parts of objects by non-negative matrix factorization[J]. Nature, 1999, 401(6755): 788-791.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 1999
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Ricci F, Rokach L, Shapira B, eds. Recommender Systems Handbook[M]. 3rd ed. New York, NY: Springer, 2022.",
+      "is_foreign": true,
+      "is_recent": true,
+      "key": "ricci2022",
+      "lang": "en",
+      "legacy_no": 6,
+      "raw": "[6] Ricci F, Rokach L, Shapira B, eds. Recommender Systems Handbook[M]. 3rd ed. New York, NY: Springer, 2022.",
+      "source_kind": "docx",
+      "type": "M",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2022
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Sarwar B, Karypis G, Konstan J, et al. Item-based collaborative filtering recommendation algorithms[C]//Proceedings of the 10th International Conference on World Wide Web. New York: ACM, 2001: 285-295.",
+      "is_foreign": true,
+      "is_recent": false,
+      "key": "sarwar2001",
+      "lang": "en",
+      "legacy_no": 7,
+      "raw": "[7] Sarwar B, Karypis G, Konstan J, et al. Item-based collaborative filtering recommendation algorithms[C]//Proceedings of the 10th International Conference on World Wide Web. New York: ACM, 2001: 285-295.",
+      "source_kind": "docx",
+      "type": "C",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2001
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Fan Z, Wang A, Nazari Z. Episodes discovery recommendation with multi-source augmentations[EB/OL]. (2023-01-04)[2026-11-21]. arXiv:2301.01737. https://arxiv.org/abs/2301.01737.",
+      "is_foreign": true,
+      "is_recent": true,
+      "key": "fan2023",
+      "lang": "en",
+      "legacy_no": 8,
+      "raw": "[8] Fan Z, Wang A, Nazari Z. Episodes discovery recommendation with multi-source augmentations[EB/OL]. (2023-01-04)[2026-11-21]. arXiv:2301.01737. https://arxiv.org/abs/2301.01737.",
+      "source_kind": "docx",
+      "type": "EB/OL",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2026
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Tian Y, Aziz M, Wang A, et al. Structural podcast content modeling with generalizability[C]//Companion Proceedings of the ACM Web Conference 2024. New York: ACM, 2024: 710-713.",
+      "is_foreign": true,
+      "is_recent": true,
+      "key": "tian2024",
+      "lang": "en",
+      "legacy_no": 9,
+      "raw": "[9] Tian Y, Aziz M, Wang A, et al. Structural podcast content modeling with generalizability[C]//Companion Proceedings of the ACM Web Conference 2024. New York: ACM, 2024: 710-713.",
+      "source_kind": "docx",
+      "type": "C",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2024
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Raharjo M M, Arifin F. Machine learning system implementation of education podcast recommendations on Spotify applications using content-based filtering and TF-IDF[J]. ELINVO (Electronics, Informatics, and Vocational Education), 2024, 8(2): 221-230.",
+      "is_foreign": true,
+      "is_recent": true,
+      "key": "raharjo2024",
+      "lang": "en",
+      "legacy_no": 10,
+      "raw": "[10] Raharjo M M, Arifin F. Machine learning system implementation of education podcast recommendations on Spotify applications using content-based filtering and TF-IDF[J]. ELINVO (Electronics, Informatics, and Vocational Education), 2024, 8(2): 221-230.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2024
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Bangde Y P, Saini N. Multi-view ensemble clustering-based podcast recommendation in Indian regional setting[C]//Pattern Recognition: 27th International Conference, ICPR 2024, Proceedings, Part I. Lecture Notes in Computer Science, vol 15301. Cham: Springer, 2025: 184-200. DOI: 10.1007/978-3-031-78107-0_12.",
+      "is_foreign": true,
+      "is_recent": true,
+      "key": "bangde2025",
+      "lang": "en",
+      "legacy_no": 11,
+      "raw": "[11] Bangde Y P, Saini N. Multi-view ensemble clustering-based podcast recommendation in Indian regional setting[C]//Pattern Recognition: 27th International Conference, ICPR 2024, Proceedings, Part I. Lecture Notes in Computer Science, vol 15301. Cham: Springer, 2025: 184-200. DOI: 10.1007/978-3-031-78107-0_12.",
+      "source_kind": "docx",
+      "type": "C",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2025
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "刘天航,杨晓雪,周慧,等.基于图神经网络的协同过滤推荐算法综述[J].集成技术,2024,13(04):1-15.",
+      "is_foreign": false,
+      "is_recent": true,
+      "key": "gnncf2024",
+      "lang": "zh",
+      "legacy_no": 12,
+      "raw": "[12] 刘天航,杨晓雪,周慧,等.基于图神经网络的协同过滤推荐算法综述[J].集成技术,2024,13(04):1-15.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2024
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "王慧欣,童向荣.融合知识图谱的推荐系统研究进展[J].浙江大学学报(工学版),2023,57(08):1527-1540.",
+      "is_foreign": false,
+      "is_recent": true,
+      "key": "kgrec2023",
+      "lang": "zh",
+      "legacy_no": 13,
+      "raw": "[13] 王慧欣,童向荣.融合知识图谱的推荐系统研究进展[J].浙江大学学报(工学版),2023,57(08):1527-1540.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2023
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "暴琳,朱志宇,孙晓燕,等.面向多源异构数据的个性化搜索和推荐算法综述[J].控制理论与应用,2024,41(02):189-209.",
+      "is_foreign": false,
+      "is_recent": true,
+      "key": "multisource2024",
+      "lang": "zh",
+      "legacy_no": 14,
+      "raw": "[14] 暴琳,朱志宇,孙晓燕,等.面向多源异构数据的个性化搜索和推荐算法综述[J].控制理论与应用,2024,41(02):189-209.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2024
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "陆佳炜,赵伟,张元鸣,等.基于TWE-NMF主题模型的Mashup服务聚类方法[J].软件学报,2023,34(06):2727-2748.",
+      "is_foreign": false,
+      "is_recent": true,
+      "key": "twenmf2023",
+      "lang": "zh",
+      "legacy_no": 15,
+      "raw": "[15] 陆佳炜,赵伟,张元鸣,等.基于TWE-NMF主题模型的Mashup服务聚类方法[J].软件学报,2023,34(06):2727-2748.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2023
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Woys (daniilmiheev). Top Spotify Podcast Episodes (Daily Updated)[DS/OL]. (2026-07-27)[2026-11-21]. https://www.kaggle.com/datasets/daniilmiheev/top-spotify-podcasts-daily-updated/data.",
+      "is_foreign": true,
+      "is_recent": true,
+      "key": "kaggle2026",
+      "lang": "en",
+      "legacy_no": 16,
+      "raw": "[16] Woys (daniilmiheev). Top Spotify Podcast Episodes (Daily Updated)[DS/OL]. (2026-07-27)[2026-11-21]. https://www.kaggle.com/datasets/daniilmiheev/top-spotify-podcasts-daily-updated/data.",
+      "source_kind": "docx",
+      "type": "DS/OL",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2026
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Qiang J, Qian Z, Li Y, et al. Short text topic modeling techniques, applications, and performance: a survey[J]. IEEE Transactions on Knowledge and Data Engineering, 2022, 34(3): 1427-1445.",
+      "is_foreign": true,
+      "is_recent": true,
+      "key": "qiang2022",
+      "lang": "en",
+      "legacy_no": 17,
+      "raw": "[17] Qiang J, Qian Z, Li Y, et al. Short text topic modeling techniques, applications, and performance: a survey[J]. IEEE Transactions on Knowledge and Data Engineering, 2022, 34(3): 1427-1445.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2022
+    },
+    {
+      "citation_note": null,
+      "gbt_body": "Järvelin K, Kekäläinen J. Cumulated gain-based evaluation of IR techniques[J]. ACM Transactions on Information Systems, 2002, 20(4): 422-446.",
+      "is_foreign": true,
+      "is_recent": false,
+      "key": "jarvelin2002",
+      "lang": "en",
+      "legacy_no": 18,
+      "raw": "[18] Järvelin K, Kekäläinen J. Cumulated gain-based evaluation of IR techniques[J]. ACM Transactions on Information Systems, 2002, 20(4): 422-446.",
+      "source_kind": "docx",
+      "type": "J",
+      "verification": {
+        "boundary": "按开题报告核查报告的引用边界执行；不把计划口径写成实验结果。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "/Users/yzh/thesis/参考文献核查报告-附件3.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "year": 2002
+    },
+    {
+      "accessed": null,
+      "authors": "Röder M, Both A, Hinneburg A",
+      "citation_note": "1.2.3, 1.3.1",
+      "container": "Proceedings of the 8th ACM International Conference on Web Search and Data Mining",
+      "doi": "10.1145/2684822.2685324",
+      "gbt_body": "Röder M, Both A, Hinneburg A. Exploring the space of topic coherence measures[C]//Proceedings of the 8th ACM International Conference on Web Search and Data Mining. New York: ACM, 2015: 399-408. DOI: 10.1145/2684822.2685324.",
+      "is_foreign": true,
+      "is_recent": false,
+      "issue": null,
+      "key": "roder2015",
+      "lang": "en",
+      "legacy_no": null,
+      "pages": "399-408",
+      "place": "New York",
+      "publisher": "ACM",
+      "raw": "Röder M, Both A, Hinneburg A. Exploring the space of topic coherence measures[C]//Proceedings of the 8th ACM International Conference on Web Search and Data Mining. New York: ACM, 2015: 399-408. DOI: 10.1145/2684822.2685324.",
+      "source_kind": "manual",
+      "title": "Exploring the space of topic coherence measures",
+      "type": "C",
+      "url": null,
+      "verification": {
+        "boundary": "c_v 主题一致性方法的出处；不用于支持 K 的选择结果本身。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "https://api.crossref.org/works/10.1145/2684822.2685324"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "volume": null,
+      "year": 2015
+    },
+    {
+      "accessed": null,
+      "authors": "Cohen J",
+      "citation_note": "1.2.3, 1.3.1, 1.4",
+      "container": "Educational and Psychological Measurement",
+      "doi": "10.1177/001316446002000104",
+      "gbt_body": "Cohen J. A coefficient of agreement for nominal scales[J]. Educational and Psychological Measurement, 1960, 20(1): 37-46. DOI: 10.1177/001316446002000104.",
+      "is_foreign": true,
+      "is_recent": false,
+      "issue": "1",
+      "key": "cohen1960",
+      "lang": "en",
+      "legacy_no": null,
+      "pages": "37-46",
+      "place": null,
+      "publisher": null,
+      "raw": "Cohen J. A coefficient of agreement for nominal scales[J]. Educational and Psychological Measurement, 1960, 20(1): 37-46. DOI: 10.1177/001316446002000104.",
+      "source_kind": "manual",
+      "title": "A coefficient of agreement for nominal scales",
+      "type": "J",
+      "url": null,
+      "verification": {
+        "boundary": "Cohen's kappa 的方法出处；不用于解释具体 kappa 值的高低。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "https://api.crossref.org/works/10.1177/001316446002000104"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "volume": "20",
+      "year": 1960
+    },
+    {
+      "accessed": null,
+      "authors": "Landis J R, Koch G G",
+      "citation_note": "1.2.3, 1.3.1, 1.4",
+      "container": "Biometrics",
+      "doi": "10.2307/2529310",
+      "gbt_body": "Landis J R, Koch G G. The measurement of observer agreement for categorical data[J]. Biometrics, 1977, 33(1): 159-174. DOI: 10.2307/2529310.",
+      "is_foreign": true,
+      "is_recent": false,
+      "issue": "1",
+      "key": "landis1977",
+      "lang": "en",
+      "legacy_no": null,
+      "pages": "159-174",
+      "place": null,
+      "publisher": null,
+      "raw": "Landis J R, Koch G G. The measurement of observer agreement for categorical data[J]. Biometrics, 1977, 33(1): 159-174. DOI: 10.2307/2529310.",
+      "source_kind": "manual",
+      "title": "The measurement of observer agreement for categorical data",
+      "type": "J",
+      "url": null,
+      "verification": {
+        "boundary": "kappa 值分档解释的出处；不用于证明评分本身有效。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "https://api.crossref.org/works/10.2307/2529310"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "volume": "33",
+      "year": 1977
+    },
+    {
+      "accessed": "2026-12-02",
+      "authors": "Wirth R, Hipp J",
+      "citation_note": "1.1.2, 1.3.1",
+      "container": "Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining",
+      "doi": null,
+      "gbt_body": "Wirth R, Hipp J. CRISP-DM: Towards a standard process model for data mining[C]//Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining. London: Practical Application Company, 2000: 29-39.",
+      "is_foreign": true,
+      "is_recent": false,
+      "issue": null,
+      "key": "wirth2000",
+      "lang": "en",
+      "legacy_no": null,
+      "pages": "29-39",
+      "place": "London",
+      "publisher": "Practical Application Company",
+      "raw": "Wirth R, Hipp J. CRISP-DM: Towards a standard process model for data mining[C]//Proceedings of the 4th International Conference on the Practical Application of Knowledge Discovery and Data Mining. London: Practical Application Company, 2000: 29-39.",
+      "source_kind": "manual",
+      "title": "CRISP-DM: Towards a standard process model for data mining",
+      "type": "C",
+      "url": "https://business-analytics-for-agriculture.yuvijen.com/references.html",
+      "verification": {
+        "boundary": "CRISP-DM 过程模型的出处；页码在不同记录中有 29-39 与 29-40 两种，本文取 29-39。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "https://business-analytics-for-agriculture.yuvijen.com/references.html"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "volume": null,
+      "year": 2000
+    },
+    {
+      "accessed": null,
+      "authors": "Rashid J, Kim J, Hussain A, et al.",
+      "citation_note": "1.1.1, 1.1.2, 1.2.1, 1.2.2, 1.2.3",
+      "container": "Pattern Recognition Letters",
+      "doi": "10.1016/j.patrec.2023.06.007",
+      "gbt_body": "Rashid J, Kim J, Hussain A, et al. WETM: A word embedding-based topic model with modified collapsed Gibbs sampling for short text[J]. Pattern Recognition Letters, 2023, 172: 158-164. DOI: 10.1016/j.patrec.2023.06.007.",
+      "is_foreign": true,
+      "is_recent": true,
+      "issue": null,
+      "key": "rashid2023",
+      "lang": "en",
+      "legacy_no": null,
+      "pages": "158-164",
+      "place": null,
+      "publisher": null,
+      "raw": "Rashid J, Kim J, Hussain A, et al. WETM: A word embedding-based topic model with modified collapsed Gibbs sampling for short text[J]. Pattern Recognition Letters, 2023, 172: 158-164. DOI: 10.1016/j.patrec.2023.06.007.",
+      "source_kind": "manual",
+      "title": "WETM: A word embedding-based topic model with modified collapsed Gibbs sampling for short text",
+      "type": "J",
+      "url": null,
+      "verification": {
+        "boundary": "短文本主题模型方法出处；只用于支撑短文本稀疏问题，不引用其具体性能。",
+        "checked_on": "2026-12-02",
+        "sources": [
+          "https://api.crossref.org/works/10.1016/j.patrec.2023.06.007"
+        ],
+        "status": "verified_bibliographic"
+      },
+      "volume": "172",
+      "year": 2023
+    }
+  ],
+  "policy": {
+    "min_foreign": 2,
+    "min_total": 15,
+    "numbering": "first_appearance_append_only",
+    "recent_window": [
+      2022,
+      2026
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "count_from_docx": 18,
+    "docx_glob": "/Users/yzh/thesis/旧/1122修改稿/附件3开题报告-2302520302028-*.docx"
+  }
+}
