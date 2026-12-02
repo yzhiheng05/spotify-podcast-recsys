@@ -26,6 +26,14 @@ from scripts.build_refs import (  # noqa: E402
 )
 
 BIB = THESIS / "参考文献.md"
+GENERATED = {
+    1: "第1章_绪论.md",
+    2: "第2章_关键技术概述.md",
+    3: "第3章_数据获取与预处理.md",
+    4: "第4章_榜单格局与内容特征分析.md",
+    5: "第5章_文本挖掘与内容表示.md",
+    6: "第6章_内容推荐方案对比实验.md",
+}
 
 
 def main() -> int:
@@ -102,10 +110,7 @@ def main() -> int:
 
     # 生成稿不得残留 CITE
     for no, template in chapter_manifest():
-        generated = THESIS / f"第{no}章_{template.stem.split('_')[-1]}.md"
-        # 第 1 章生成稿文件名不是从模板名直接推导，单独处理
-        if no == 1:
-            generated = THESIS / "第1章_绪论.md"
+        generated = THESIS / GENERATED.get(no, "")
         if generated.is_file():
             expect(f"{generated.name} 残留 {{{{CITE:}}}}", "{{CITE:" not in generated.read_text(encoding="utf-8"))
 
