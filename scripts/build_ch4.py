@@ -384,7 +384,7 @@ def main() -> None:
     for key, value in expected.items():
         text = text.replace(key, value)
 
-    remaining = re.findall(r"\{\{[^}]+\}\}", text)
+    remaining = [p for p in re.findall(r"\{\{[^}]+\}\}", text) if not p.startswith("{{EQ:")]
     if remaining:
         raise SystemExit(f"生成后仍有未替换的占位符：{remaining}")
 

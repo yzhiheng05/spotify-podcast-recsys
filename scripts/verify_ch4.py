@@ -284,8 +284,9 @@ def main() -> None:
 
     # ---------- 10. 构建卫生 ----------
     checks += 1
-    if re.search(r"\{\{[^}]+\}\}", text):
-        failures.append("生成稿仍有未替换的占位符")
+    remaining = [p for p in re.findall(r"\{\{[^}]+\}\}", text) if not p.startswith("{{EQ:")]
+    if remaining:
+        failures.append(f"生成稿仍有未替换的占位符：{remaining}")
     checks += 1
     if "<!--BUILD_NOTE-->" in text or "<!--/BUILD_NOTE-->" in text:
         failures.append("生成稿仍含 BUILD_NOTE 块")

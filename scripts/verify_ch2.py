@@ -41,7 +41,7 @@ REQUIRED = [
     "ECharts",
     "CRISP-DM",
     "0/1/2",
-    "2^rel",
+    "式（2-5）",
     "c_v",
     "表1",
     "表2",

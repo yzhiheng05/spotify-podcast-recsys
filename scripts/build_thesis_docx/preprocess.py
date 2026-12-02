@@ -26,6 +26,7 @@ SUP_RE = re.compile(r"<sup>(.*?)</sup>")
 TABLE_CAPTION_RE = re.compile(r"^表(\d+)\s+(.+)$")
 FIG_CAPTION_RE = re.compile(r"^图(\d+)\s+(.+)$")
 IMG_RE = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)$")
+EQ_RE = re.compile(r"^\{\{EQ:(\d+-\d+)\}\}$")
 
 
 def parse_code_plain(text: str) -> list[dict]:
@@ -160,6 +161,11 @@ def parse_chapter(filename: str) -> dict:
         if line.startswith("|"):
             table, i = parse_table(lines, i)
             blocks.append(table)
+            continue
+        m = EQ_RE.match(line)
+        if m:
+            blocks.append({"type": "formula", "id": m.group(1)})
+            i += 1
             continue
         # paragraph: collect consecutive non-block lines
         para = [line]

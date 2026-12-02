@@ -13,6 +13,7 @@ const ROOT = path.resolve(__dirname, "../..");
 const DATA = JSON.parse(
   fs.readFileSync(path.join(__dirname, "thesis_content.json"), "utf8")
 );
+const { FORMULAS } = require("./formulas");
 
 const FONT = { ascii: "Times New Roman", eastAsia: "宋体", hAnsi: "Times New Roman" };
 const FANGSONG = { ascii: "仿宋", eastAsia: "仿宋", hAnsi: "仿宋" };
@@ -177,6 +178,24 @@ function buildImage(block) {
   });
 }
 
+function buildFormula(id, keepNext = false) {
+  const math = FORMULAS[id];
+  if (!math) throw new Error(`未知公式编号：${id}`);
+  return new Paragraph({
+    tabStops: [
+      { type: TabStopType.CENTER, position: CONTENT_WIDTH / 2 },
+      { type: TabStopType.RIGHT, position: CONTENT_WIDTH },
+    ],
+    spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 120, after: 120 },
+    keepNext,
+    children: [
+      new TextRun({ text: "\t" }),
+      math,
+      new TextRun({ text: `\t（${id}）`, font: TNR, size: 24 }),
+    ],
+  });
+}
+
 function buildChapter(ch, isFirst) {
   const children = [];
   if (!isFirst) children.push(new Paragraph({ children: [new PageBreak()] }));
@@ -185,7 +204,8 @@ function buildChapter(ch, isFirst) {
       const level = b.level === 1 ? HeadingLevel.HEADING_1 : b.level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3;
       children.push(headingPara(b.text, level));
     } else if (b.type === "paragraph") {
-      children.push(bodyPara(b.runs));
+      const next = ch.blocks[idx + 1];
+      children.push(bodyPara(b.runs, { keepNext: !!(next && next.type === "formula") }));
     } else if (b.type === "caption") {
       const next = ch.blocks[idx + 1];
       children.push(captionPara(b.text, next && next.type === "table"));
@@ -193,6 +213,9 @@ function buildChapter(ch, isFirst) {
       children.push(buildTable(b));
     } else if (b.type === "image") {
       children.push(buildImage(b));
+    } else if (b.type === "formula") {
+      const next = ch.blocks[idx + 1];
+      children.push(buildFormula(b.id, !!(next && next.type === "formula")));
     }
   });
   return children;
