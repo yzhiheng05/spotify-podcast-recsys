@@ -230,49 +230,25 @@ function coverRun(text, size, font, underline = false) {
   return new TextRun(attrs);
 }
 
-function coverInfoRow(label, value) {
-  return new TableRow({
-    children: [
-      new TableCell({
-        width: { size: 1800, type: WidthType.DXA },
-        borders: { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER },
-        margins: { top: 0, bottom: 0, left: 0, right: 0 },
-        children: [new Paragraph({
-          spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
-          children: [coverRun(label, 30, HEITI)],
-        })],
-      }),
-      new TableCell({
-        width: { size: 5200, type: WidthType.DXA },
-        borders: { top: NO_BORDER, bottom: SINGLE, left: NO_BORDER, right: NO_BORDER },
-        margins: { top: 0, bottom: 0, left: 0, right: 0 },
-        verticalAlign: VerticalAlign.CENTER,
-        children: [new Paragraph({
-          alignment: AlignmentType.CENTER,
-          spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
-          children: [coverRun(value, 32, FANGSONG)],
-        })],
-      }),
-    ],
-  });
+function displayWidth(text) {
+  let n = 0;
+  for (const ch of text) n += /[㐀-鿿]/.test(ch) ? 2 : 1;
+  return n;
 }
 
-function coverInfoTable() {
-  return new Table({
-    rows: [
-      coverInfoRow("姓名学号", `${DATA.meta.name}  ${DATA.meta.student_id}`),
-      coverInfoRow("专业班级", DATA.meta.major_class),
-      coverInfoRow("指导教师", DATA.meta.advisor),
-      coverInfoRow("教学单位", DATA.meta.department),
+function coverInfoLine(label, value) {
+  const target = 24;
+  const tail = Math.max(2, target - displayWidth(value));
+  return new Paragraph({
+    spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+    indent: { firstLine: 1800 },
+    children: [
+      coverRun(label, 30, HEITI),
+      coverRun(" ", 30, HEITI),
+      coverRun("  ", 32, FANGSONG, true),
+      coverRun(value, 32, FANGSONG, true),
+      coverRun(" ".repeat(tail), 32, FANGSONG, true),
     ],
-    width: { size: 7000, type: WidthType.DXA },
-    columnWidths: [1800, 5200],
-    layout: TableLayoutType.FIXED,
-    alignment: AlignmentType.CENTER,
-    borders: {
-      top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER,
-      insideHorizontal: NO_BORDER, insideVertical: NO_BORDER,
-    },
   });
 }
 
@@ -320,7 +296,10 @@ function cover() {
       ],
     }),
     ...blank(2),
-    coverInfoTable(),
+    coverInfoLine("姓名学号", `${DATA.meta.name}  ${DATA.meta.student_id}`),
+    coverInfoLine("专业班级", DATA.meta.major_class),
+    coverInfoLine("指导教师", DATA.meta.advisor),
+    coverInfoLine("教学单位", DATA.meta.department),
     ...blank(2),
     new Paragraph({
       alignment: AlignmentType.CENTER,
