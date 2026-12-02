@@ -1,0 +1,9 @@
+{
+  "name": "build-thesis-docx",
+  "private": true,
+  "version": "1.0.0",
+  "description": "把 thesis/ 下的 Markdown 章节合稿为学校格式的 .docx",
+  "dependencies": {
+    "docx": "^9.0.0"
+  }
+}
