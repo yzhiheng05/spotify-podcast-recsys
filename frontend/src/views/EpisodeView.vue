@@ -31,6 +31,7 @@ const notRecommendable = computed(
 const similarColumns = [
   { key: 'rank', label: '名次', align: 'right' },
   { key: 'candidate', label: '候选单集' },
+  { key: 'explain', label: '相似原因' },
   { key: 'show_name', label: '节目' },
   { key: 'release_date', label: '发行日期' },
   { key: 'score', label: '相似度', align: 'right' },
@@ -267,6 +268,22 @@ onMounted(load)
                 {{ row.episode_name || row.candidate_uri }}
               </RouterLink>
             </template>
+            <template #explain="{ row }">
+              <div
+                v-if="row.explain && (row.explain.keywords?.length || row.explain.topics?.length)"
+                class="explain-cell"
+              >
+                <div v-if="row.explain.keywords?.length" class="explain-terms">
+                  <span v-for="kw in row.explain.keywords" :key="kw.term" class="badge">
+                    {{ kw.term }}
+                  </span>
+                </div>
+                <div v-if="row.explain.topics?.length" class="small muted">
+                  {{ row.explain.topics.map((topic) => topic.label).join(' / ') }}
+                </div>
+              </div>
+              <span v-else class="muted">—</span>
+            </template>
             <template #score="{ row }">{{ score(row.score) }}</template>
           </DataTable>
           <p class="small muted" style="margin-bottom: 0">
@@ -274,6 +291,10 @@ onMounted(load)
             <span v-if="similar.basis === 'computed_demo'">
               该结果未参与人工评测，不代表真实收听偏好。
             </span>
+          </p>
+          <p v-if="similar.available" class="small muted" style="margin-bottom: 0">
+            {{ similar.explain_note }}
+            词项为清洗、小写、词形还原后的模型词，不是原始标题词。
           </p>
         </template>
         <EmptyState

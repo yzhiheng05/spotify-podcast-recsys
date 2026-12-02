@@ -31,6 +31,28 @@ SCHEME_LABELS = {
 }
 
 SIMILAR_NOTE = "分数只在同一方案内用于排序，不能跨方案比较。"
+EXPLAIN_NOTE = "相似原因仅用于解释，不参与排序；冻结 Top10 与分数不受影响。"
+
+# 常见广告/模板残留词：只用于解释展示过滤，不影响向量和排序。
+EXPLAIN_NOISE_TERMS = {
+    "adchoices",
+    "bitta",
+    "hayley",
+    "lil",
+    "newsletter",
+    "patreon",
+    "perplexity",
+    "promo",
+    "promocode",
+    "sponsor",
+    "sponsored",
+    "sponsors",
+    "subscribe",
+    "anything",
+    "something",
+    "everything",
+    "nothing",
+}
 
 
 class QueryParamError(ValueError):
@@ -616,6 +638,124 @@ def _frozen_similar_items(
     return items
 
 
+def _topic_summary_terms(conn) -> dict[tuple[str, int], list[str]]:
+    rows = _fetch_all(conn, "SELECT model, topic_id, top_terms FROM topic_summary")
+    out: dict[tuple[str, int], list[str]] = {}
+    for row in rows:
+        terms = [term.strip() for term in str(row.get("top_terms") or "").split(",") if term.strip()]
+        out[(str(row["model"]), int(row["topic_id"]))] = terms
+    return out
+
+
+def _shared_topics(
+    seed_topics: dict[str, dict[int, float]],
+    candidate_topics: dict[str, dict[int, float]],
+    term_lookup: dict[tuple[str, int], list[str]],
+    top_n: int = 1,
+) -> list[dict]:
+    """同一模型内共享的正权重主题；按 min(seed, cand) 降序。"""
+    out: list[dict] = []
+    for model in ("lda", "nmf"):
+        seed_weights = seed_topics.get(model, {})
+        cand_weights = candidate_topics.get(model, {})
+        shared = [
+            (topic_id, min(seed_weights[topic_id], cand_weights[topic_id]))
+            for topic_id in seed_weights
+            if topic_id in cand_weights
+            and seed_weights[topic_id] > 0
+            and cand_weights[topic_id] > 0
+            and len(term_lookup.get((model, topic_id), [])) > 0
+        ]
+        if not shared:
+            continue
+        shared.sort(key=lambda item: (-item[1], item[0]))
+        for topic_id, strength in shared[:top_n]:
+            out.append(
+                {
+                    "model": model,
+                    "topic_id": topic_id,
+                    "label": _topic_label(model, topic_id),
+                    "top_terms": term_lookup.get((model, topic_id), [])[:3],
+                    "strength": round(float(strength), 4),
+                }
+            )
+        if out:
+            break
+    return out
+
+
+def _attach_explanations(conn, service, seed_uri: str, items: list[dict]) -> bool:
+    """给推荐条目加 explain 字段；失败时降级为空解释，不影响主结果。"""
+    for item in items:
+        item["explain"] = {"keywords": [], "topics": [], "summary": "未找到明显共同词或主题"}
+    explain_fn = getattr(service, "explain_pair", None) or getattr(service, "shared_terms", None)
+    if not items or explain_fn is None:
+        return False
+    try:
+        term_lookup = _topic_summary_terms(conn)
+        seed_topics = _episode_topic_map(conn, [seed_uri]).get(seed_uri, {})
+        candidate_uris = [item["candidate_uri"] for item in items]
+        candidate_topics = _episode_topic_map(conn, candidate_uris)
+        any_explanation = False
+        for item in items:
+            keywords = explain_fn(seed_uri, item["candidate_uri"], 12)
+            keywords = _clean_keywords(keywords)
+            topics = _shared_topics(
+                seed_topics, candidate_topics.get(item["candidate_uri"], {}), term_lookup
+            )
+            item["explain"] = {
+                "keywords": keywords,
+                "topics": topics,
+                "summary": _explain_summary(keywords, topics),
+            }
+            any_explanation = any_explanation or bool(keywords or topics)
+        return any_explanation
+    except Exception:
+        for item in items:
+            item["explain"] = {"keywords": [], "topics": [], "summary": "未找到明显共同词或主题"}
+        return False
+
+
+def _episode_topic_map(conn, uris: list[str]) -> dict[str, dict[str, dict[int, float]]]:
+    if not uris:
+        return {}
+    placeholders = ", ".join(["%s"] * len(uris))
+    rows = _fetch_all(
+        conn,
+        f"""
+        SELECT episode_uri, model, topic_id, weight FROM episode_topics
+        WHERE episode_uri IN ({placeholders})
+        """,
+        tuple(uris),
+    )
+    out: dict[str, dict[str, dict[int, float]]] = {}
+    for row in rows:
+        uri = str(row["episode_uri"])
+        model = str(row["model"])
+        out.setdefault(uri, {}).setdefault(model, {})[int(row["topic_id"])] = float(row["weight"])
+    return out
+
+
+def _clean_keywords(keywords: list[dict]) -> list[dict]:
+    """过滤单字符噪声与已知广告/模板词，最多保留 4 个；不改变排序。"""
+    filtered = [
+        item
+        for item in keywords
+        if len(str(item.get("term", ""))) >= 2
+        and str(item.get("term", "")).lower() not in EXPLAIN_NOISE_TERMS
+    ]
+    return filtered[:4]
+
+
+def _explain_summary(keywords: list[dict], topics: list[dict]) -> str:
+    parts = []
+    if keywords:
+        parts.append("共同关键词 " + "、".join(item["term"] for item in keywords[:3]))
+    if topics:
+        parts.append("共同主题 " + "、".join(item["label"] for item in topics[:2]))
+    return "；".join(parts) if parts else "未找到明显共同词或主题"
+
+
 def get_episode_detail(conn, episode_uri: str) -> dict | None:
     if not episode_uri:
         raise QueryParamError("缺少 episode_uri")
@@ -965,6 +1105,8 @@ def get_similar_episodes(
         "label": "",
         "message": "",
         "note": SIMILAR_NOTE,
+        "explain_note": EXPLAIN_NOTE,
+        "explain_available": False,
         "items": [],
     }
 
@@ -1001,6 +1143,7 @@ def get_similar_episodes(
                 "items": items,
             }
         )
+        base["explain_available"] = _attach_explanations(conn, service, episode_uri, items)
         return base
 
     reason = _recommendability_reason(
@@ -1087,6 +1230,7 @@ def get_similar_episodes(
             "items": items,
         }
     )
+    base["explain_available"] = _attach_explanations(conn, service, episode_uri, items)
     return base
 
 

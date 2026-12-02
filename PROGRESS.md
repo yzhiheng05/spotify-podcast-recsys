@@ -380,8 +380,9 @@ artifacts/20261201-stage1-136d6ea/
 - [x] **Flask API**：`src/podcast/api/app.py` + `scripts/run_api.py`，端口 5001；成功/错误 JSON 信封；13 个端点。
 - [x] **任意单集推荐**：`src/podcast/api/similarity.py` + `/api/similar`。按需加载冻结矩阵（冷加载约 0.5 秒、内存约 200–270 MiB），复用阶段 4 的排除与排序规则；10 个种子走冻结 `recommendation_items`，其他可推荐单集现算 Top10 并标注“演示推荐，未参与人工评测”。10 种子 × A/B/C 30 组 Top10 与冻结结果逐字一致。
 - [x] **Vue3 + ECharts 前端**：`frontend/`，Vite + Vue3 + vue-router 4 + ECharts 6，无 Element Plus；7 个路由（总览、榜单、市场、单集、主题、主题详情、实验评测）。
-- [x] **测试**：新增 `tests/test_similarity.py`、`test_load_stage5.py`、`test_queries_stage5.py`、`test_api_stage5.py` 与 `tests/stage5_fakes.py`；离线 **156 项**全部通过（约 3 秒）。
-- [x] **集成 smoke**：`scripts/smoke_stage5.py`，67 项全部通过；核对 260 / 312,000 / 62,270 / 1,980 / 60,701 / 59,183、297 对、NDCG 0.879988/0.352816/0.350703、κ 0.361443，以及 10 种子 × A/B/C 冻结 Top10 复现、非种子推荐、不可推荐原因。
+- [x] **测试**：新增 `tests/test_similarity.py`、`test_load_stage5.py`、`test_queries_stage5.py`、`test_api_stage5.py` 与 `tests/stage5_fakes.py`；离线 **165 项**全部通过（约 3 秒）。
+- [x] **集成 smoke**：`scripts/smoke_stage5.py`，71 项全部通过；核对 260 / 312,000 / 62,270 / 1,980 / 60,701 / 59,183、297 对、NDCG 0.879988/0.352816/0.350703、κ 0.361443，以及 10 种子 × A/B/C 冻结 Top10 复现、非种子推荐、相似原因、不可推荐原因。
+- [x] **相似原因**：`/api/similar` 每条结果带 `explain`；共同 TF-IDF 关键词（两边权重乘积前 4，过滤单字符与已知广告/模板词）+ 共同主导主题（优先 LDA，回退 NMF）。解释不参与排序，不改变冻结分数。
 - [x] **浏览器验证**：总览、榜单（含缺档日期提示）、市场、任意种子/非种子单集相似推荐、实验模式折叠区、主题、实验评测逐页打开；窄屏自动堆叠，页面无横向溢出。
 - [x] **文档**：`docs/阶段5运行说明.md`；README 增加阶段 5 快速开始、`/api/similar` 与 artifacts 依赖说明。
 
@@ -412,7 +413,7 @@ artifacts/20261201-stage1-136d6ea/
 - [x] 第 5 章（文本挖掘与内容表示）初稿完成（2026-12-02）。
 - [x] 候选池大小 N 已计算：**59,183**，见 `recommend/candidates.json`。
 - [x] 人工评分已完成（2026-12-02）；正式结果见 `eval/review_round2_*.csv`。
-- [x] 阶段 5 原型系统已完成（2026-12-02）：MySQL 查询层 + Flask API + Vue3/ECharts + 任意可推荐单集相似推荐；离线 156 项、集成 smoke 67 项通过。
+- [x] 阶段 5 原型系统已完成（2026-12-02）：MySQL 查询层 + Flask API + Vue3/ECharts + 任意可推荐单集相似推荐与相似原因；离线 165 项、集成 smoke 71 项通过。
 - [x] 第 3 章（数据获取与预处理）初稿完成（2026-12-02），9 表 2 图，`verify_ch3.py` 87 项通过。
 - [x] 第 4 章（榜单格局与内容特征分析）初稿完成（2026-12-02），9 节 6 表 6 图，`verify_ch4.py` 140 项通过。
 - [x] 第 1 章（绪论）初稿完成（2026-12-02），5 节 1 图，`verify_ch1.py` 56 项通过；参考文献池 23 条。

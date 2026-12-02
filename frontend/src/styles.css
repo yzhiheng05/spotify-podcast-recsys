@@ -570,6 +570,25 @@ table.data th.num {
   background: var(--border);
 }
 
+.explain-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 150px;
+  max-width: 260px;
+}
+
+.explain-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.explain-terms .badge {
+  font-size: 11.5px;
+  padding: 0 7px;
+}
+
 .exp-details summary {
   cursor: pointer;
   display: flex;

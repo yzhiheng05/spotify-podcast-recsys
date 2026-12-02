@@ -313,6 +313,14 @@ def main(argv: list[str] | None = None) -> int:
             body = response.get_json().get("data", {})
             checker.check("种子 /api/similar basis=frozen_seed", body.get("basis") == "frozen_seed")
             checker.check("种子 /api/similar 10 条", len(body.get("items", [])) == 10)
+            checker.check(
+                "种子 items 含 explain 字段",
+                all("explain" in item for item in body.get("items", [])),
+            )
+            checker.check(
+                "种子 explain_available",
+                body.get("explain_available") is True,
+            )
 
             with conn.cursor() as cur:
                 cur.execute(
@@ -341,6 +349,18 @@ def main(argv: list[str] | None = None) -> int:
             checker.check("非种子 basis=computed_demo", body.get("basis") == "computed_demo")
             checker.check("非种子 human_evaluated=false", body.get("human_evaluated") is False)
             checker.check("非种子 10 条", len(items) == 10)
+            checker.check(
+                "非种子 items 含 explain 字段",
+                all("explain" in item for item in items),
+            )
+            checker.check(
+                "非种子首条有共同词或主题",
+                bool(items)
+                and (
+                    bool(items[0].get("explain", {}).get("keywords"))
+                    or bool(items[0].get("explain", {}).get("topics"))
+                ),
+            )
             checker.check(
                 "非种子无自身",
                 all(item["candidate_uri"] != nonseed_uri for item in items),

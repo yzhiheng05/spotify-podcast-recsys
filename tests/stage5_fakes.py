@@ -71,13 +71,19 @@ class FakeSimilarityResult:
 
 
 class FakeSimilarityService:
-    def __init__(self, result=None, error: Exception | None = None):
+    def __init__(self, result=None, error: Exception | None = None, explanations=None):
         self.result = result
         self.error = error
+        self.explanations = explanations or {}
         self.calls: list[tuple[str, str, int]] = []
+        self.explain_calls: list[tuple[str, tuple]] = []
 
     def similar(self, episode_uri: str, scheme: str = "A", top_k: int = 10):
         self.calls.append((episode_uri, scheme, top_k))
         if self.error:
             raise self.error
         return self.result
+
+    def explain_pair(self, seed_uri: str, candidate_uri: str, top_n: int = 4):
+        self.explain_calls.append((seed_uri, candidate_uri))
+        return self.explanations.get(candidate_uri, [])

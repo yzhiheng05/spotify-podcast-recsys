@@ -77,7 +77,9 @@ API 端点：`/api/health`、`/api/overview`、`/api/charts/filters`、`/api/cha
 
 `/api/similar?episode_uri=<uri>&scheme=A&top_k=10` 对任意可推荐单集给出相似 Top10：
 10 个冻结种子返回冻结实验结果，其他单集现算并标注“演示推荐，未参与人工评测”。
-该接口需要 `artifacts/` 下的冻结矩阵；artifacts 缺失时只影响这一个接口，其他页面照常工作。
+每条结果还带 `explain`：共同 TF-IDF 关键词与共同 LDA/NMF 主题；解释只用于展示，
+不参与排序，也不改变冻结 Top10 与分数。该接口需要 `artifacts/` 下的冻结矩阵；
+artifacts 缺失时只影响这一个接口，其他页面照常工作。
 API 根路径 `http://127.0.0.1:5001/` 返回端点索引；网页入口是
 `http://127.0.0.1:5173`，健康检查是 `http://127.0.0.1:5001/api/health`。
 详细口径、错误约定与 worktree 注意事项见 `docs/阶段5运行说明.md`。

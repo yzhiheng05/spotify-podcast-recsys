@@ -379,3 +379,60 @@ def test_similar_service_unavailable_503() -> None:
     body = response.get_json()
     assert body["ok"] is False
     assert body["error"]["code"] == "similarity_unavailable"
+
+
+def test_similar_response_includes_explain() -> None:
+    responses = _similar_responses()
+    responses.append(
+        (
+            "WHERE e.episode_uri IN",
+            [
+                "episode_uri",
+                "episode_name",
+                "show_uri",
+                "duration_ms",
+                "release_date",
+                "show_name",
+                "publisher",
+            ],
+            [("c1", "C1", "s1", 600000, date(2026, 1, 1), "Show1", "Pub1")],
+        )
+    )
+    responses.append(
+        (
+            "FROM episode_topics",
+            ["episode_uri", "model", "topic_id", "weight"],
+            [("u1", "lda", 10, 0.5), ("c1", "lda", 10, 0.4)],
+        )
+    )
+    responses.append(
+        (
+            "FROM topic_summary",
+            ["model", "topic_id", "top_terms"],
+            [("lda", 10, "labor, housing, voter")],
+        )
+    )
+    result = FakeSimilarityResult(candidates=(FakeCandidate(1, "c1", 0.9),))
+    service = FakeSimilarityService(
+        result=result,
+        explanations={
+            "c1": [
+                {
+                    "term": "labor",
+                    "seed_weight": 0.2,
+                    "candidate_weight": 0.1,
+                    "score": 0.02,
+                }
+            ]
+        },
+    )
+    response = _client(responses, service=service).get("/api/similar?episode_uri=u1")
+    assert response.status_code == 200
+    body = response.get_json()["data"]
+    assert body["explain_available"] is True
+    assert "不参与排序" in body["explain_note"]
+    item = body["items"][0]
+    assert item["score"] == 0.9
+    assert item["explain"]["keywords"][0]["term"] == "labor"
+    assert item["explain"]["topics"][0]["label"] == "LDA-T10"
+    assert "labor" in item["explain"]["summary"]

@@ -645,3 +645,144 @@ def test_similar_queries_are_parameterized() -> None:
     sql, params = conn.cursor().calls[0]
     assert "u1" not in sql
     assert params == ("u1",)
+
+
+def test_shared_topics_prefers_lda_and_uses_min_weight() -> None:
+    seed = {"lda": {3: 0.4, 5: 0.2}, "nmf": {1: 0.5}}
+    cand = {"lda": {3: 0.3, 5: 0.6}, "nmf": {1: 0.4}}
+    lookup = {("lda", 3): ["a", "b", "c", "d"], ("lda", 5): ["e"], ("nmf", 1): ["f"]}
+    out = queries._shared_topics(seed, cand, lookup)
+    assert len(out) == 1
+    assert out[0]["label"] == "LDA-T03"
+    assert out[0]["strength"] == pytest.approx(0.3)
+    assert out[0]["top_terms"] == ["a", "b", "c"]
+
+
+def test_shared_topics_falls_back_to_nmf() -> None:
+    seed = {"lda": {3: 0.4}, "nmf": {1: 0.5, 2: 0.1}}
+    cand = {"lda": {4: 0.3}, "nmf": {1: 0.4}}
+    lookup = {("nmf", 1): ["x", "y"]}
+    out = queries._shared_topics(seed, cand, lookup)
+    assert out[0]["model"] == "nmf"
+    assert out[0]["label"] == "NMF-T01"
+
+
+def test_attach_explanations_adds_fields_and_keeps_order() -> None:
+    responses = [
+        (
+            "FROM episode_topics",
+            ["episode_uri", "model", "topic_id", "weight"],
+            [
+                ("u1", "lda", 10, 0.5),
+                ("c1", "lda", 10, 0.4),
+                ("c2", "lda", 10, 0.2),
+            ],
+        ),
+        (
+            "FROM topic_summary",
+            ["model", "topic_id", "top_terms"],
+            [("lda", 10, "labor, housing, voter")],
+        ),
+    ]
+    items = [
+        {"candidate_uri": "c1", "score": 0.9},
+        {"candidate_uri": "c2", "score": 0.8},
+    ]
+    service = FakeSimilarityService(
+        explanations={
+            "c1": [
+                {
+                    "term": "labor",
+                    "seed_weight": 0.2,
+                    "candidate_weight": 0.1,
+                    "score": 0.02,
+                }
+            ]
+        }
+    )
+    ok = queries._attach_explanations(FakeConnection(responses), service, "u1", items)
+    assert ok is True
+    assert [item["candidate_uri"] for item in items] == ["c1", "c2"]
+    assert [item["score"] for item in items] == [0.9, 0.8]
+    assert items[0]["explain"]["keywords"][0]["term"] == "labor"
+    assert items[0]["explain"]["topics"][0]["label"] == "LDA-T10"
+    assert "labor" in items[0]["explain"]["summary"]
+    assert items[1]["explain"]["keywords"] == []
+    assert items[1]["explain"]["topics"][0]["label"] == "LDA-T10"
+
+
+def test_attach_explanations_degrades_without_data() -> None:
+    items = [{"candidate_uri": "c1", "score": 0.9}]
+    ok = queries._attach_explanations(
+        FakeConnection([]), FakeSimilarityService(), "u1", items
+    )
+    assert ok is False
+    assert items[0]["explain"] == {
+        "keywords": [],
+        "topics": [],
+        "summary": "未找到明显共同词或主题",
+    }
+
+
+def test_similar_seed_response_includes_explanation_fields() -> None:
+    responses = _similar_episode_responses(seed=("run", "S01", "u1"))
+    responses.extend(
+        [
+            (
+                "FROM recommendation_items",
+                [
+                    "scheme",
+                    "rank",
+                    "score",
+                    "candidate_uri",
+                    "episode_name",
+                    "show_uri",
+                    "duration_ms",
+                    "release_date",
+                    "show_name",
+                    "publisher",
+                    "pair_id",
+                    "scheme_mask",
+                    "rel_student",
+                    "rel_reviewer",
+                ],
+                [
+                    (
+                        "A",
+                        1,
+                        0.9,
+                        "c1",
+                        "C1",
+                        "s1",
+                        600000,
+                        date(2026, 1, 1),
+                        "Show1",
+                        "Pub",
+                        "P1",
+                        "A",
+                        2,
+                        1,
+                    )
+                ],
+            ),
+            (
+                "FROM episode_topics",
+                ["episode_uri", "model", "topic_id", "weight"],
+                [("u1", "lda", 10, 0.5), ("c1", "lda", 10, 0.4)],
+            ),
+            (
+                "FROM topic_summary",
+                ["model", "topic_id", "top_terms"],
+                [("lda", 10, "a, b, c")],
+            ),
+        ]
+    )
+    service = FakeSimilarityService()
+    out = queries.get_similar_episodes(
+        FakeConnection(responses), "u1", scheme="A", service=service
+    )
+    assert out["basis"] == "frozen_seed"
+    assert out["explain_available"] is True
+    assert out["items"][0]["score"] == 0.9
+    assert out["items"][0]["explain"]["topics"][0]["label"] == "LDA-T10"
+    assert service.calls == []

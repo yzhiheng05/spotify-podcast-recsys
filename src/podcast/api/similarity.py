@@ -87,6 +87,7 @@ class SimilarityIndex:
         dedup_keep: np.ndarray,
         dedup_dropped: int,
         zero_vector: dict[str, np.ndarray],
+        terms: list[str] | None = None,
     ) -> None:
         self.doc_ids = doc_ids
         self.uri_to_row = {uri: index for index, uri in enumerate(doc_ids)}
@@ -96,6 +97,48 @@ class SimilarityIndex:
         self.dedup_keep = dedup_keep
         self.dedup_dropped = int(dedup_dropped)
         self.zero_vector = zero_vector
+        self.terms = terms
+
+    def _row_entries(self, row: int) -> tuple[np.ndarray, np.ndarray]:
+        matrix = self.matrices["A"]
+        start, stop = matrix.indptr[row], matrix.indptr[row + 1]
+        return matrix.indices[start:stop], matrix.data[start:stop]
+
+    def shared_terms(
+        self,
+        seed_uri: str,
+        candidate_uri: str,
+        top_n: int = 4,
+    ) -> list[dict]:
+        """两边 TF-IDF 都非零的词项，按权重乘积降序；仅用于解释。"""
+        if not self.terms or top_n <= 0:
+            return []
+        seed_row = self.uri_to_row.get(seed_uri)
+        candidate_row = self.uri_to_row.get(candidate_uri)
+        if seed_row is None or candidate_row is None:
+            return []
+        seed_cols, seed_values = self._row_entries(seed_row)
+        cand_cols, cand_values = self._row_entries(candidate_row)
+        if seed_cols.size == 0 or cand_cols.size == 0:
+            return []
+
+        seed_map = dict(zip(seed_cols.tolist(), seed_values.tolist()))
+        shared = []
+        for col, value in zip(cand_cols.tolist(), cand_values.tolist()):
+            seed_value = seed_map.get(col)
+            if seed_value is None or seed_value <= 0 or value <= 0:
+                continue
+            shared.append((col, seed_value, value, seed_value * value))
+        shared.sort(key=lambda item: (-item[3], item[0]))
+        return [
+            {
+                "term": self.terms[col],
+                "seed_weight": float(seed_value),
+                "candidate_weight": float(value),
+                "score": float(weight),
+            }
+            for col, seed_value, value, weight in shared[:top_n]
+        ]
 
     def candidate_ids(self, seed_row: int) -> np.ndarray:
         """复现阶段 4 的排除规则，返回 doc_id 升序的候选行。"""
@@ -149,6 +192,7 @@ def build_index(
     tfidf,
     theta: np.ndarray,
     w: np.ndarray,
+    terms: list[str] | None = None,
 ) -> SimilarityIndex:
     """校验对齐并构建索引；输入错误直接抛 ``SimilarityUnavailable``。"""
     n_docs = len(doc_ids)
@@ -169,6 +213,10 @@ def build_index(
         raise SimilarityUnavailable(f"lda_theta 形状异常：{np.asarray(theta).shape}")
     if tuple(np.asarray(w).shape) != expected_w:
         raise SimilarityUnavailable(f"nmf_W 形状异常：{np.asarray(w).shape}")
+    if terms is not None and len(terms) != tfidf.shape[1]:
+        raise SimilarityUnavailable(
+            f"词表大小 {len(terms)} 与 tfidf 列数 {tfidf.shape[1]} 不一致"
+        )
 
     kept_ids = dedupe_show_titles(frame)
     dedup_keep = np.zeros(n_docs, dtype=bool)
@@ -197,7 +245,15 @@ def build_index(
         dedup_keep=dedup_keep,
         dedup_dropped=n_docs - len(kept_ids),
         zero_vector=zero_vector,
+        terms=terms,
     )
+
+
+def load_terms(vocab_path: str | Path) -> list[str]:
+    """从 vocab.json 读取反向词表；调用方负责只加载一次。"""
+    payload = json.loads(Path(vocab_path).read_text(encoding="utf-8"))
+    vocabulary = payload.get("vocabulary", {})
+    return [term for term, _ in sorted(vocabulary.items(), key=lambda item: item[1])]
 
 
 def resolve_run_dir(
@@ -260,12 +316,18 @@ class SimilarityService:
                 tfidf = sparse.load_npz(corpus_dir / "tfidf.npz")
                 theta = np.load(model_dir / "lda_theta.npy")
                 w = np.load(model_dir / "nmf_W.npy")
+                terms = load_terms(corpus_dir / "vocab.json")
                 index = build_index(
-                    frame=frame, doc_ids=doc_ids, tfidf=tfidf, theta=theta, w=w
+                    frame=frame,
+                    doc_ids=doc_ids,
+                    tfidf=tfidf,
+                    theta=theta,
+                    w=w,
+                    terms=terms,
                 )
                 self._index = index
                 self._ready = True
-                del frame, tfidf, theta, w
+                del frame, tfidf, theta, w, terms
                 return index
             except SimilarityUnavailable as exc:
                 self._load_error = str(exc)
@@ -288,6 +350,14 @@ class SimilarityService:
         top_k: int = 10,
     ) -> SimilarityResult | None:
         return self.load().similar(episode_uri, scheme=scheme, top_k=top_k)
+
+    def explain_pair(
+        self,
+        seed_uri: str,
+        candidate_uri: str,
+        top_n: int = 4,
+    ) -> list[dict]:
+        return self.load().shared_terms(seed_uri, candidate_uri, top_n=top_n)
 
     def status(self) -> dict:
         return {

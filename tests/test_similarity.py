@@ -180,3 +180,70 @@ def test_build_index_rejects_misaligned_inputs() -> None:
             theta=theta,
             w=w[:, :19],
         )
+    with pytest.raises(SimilarityUnavailable):
+        build_index(
+            frame=frame,
+            doc_ids=frame["episode_uri"].tolist(),
+            tfidf=tfidf,
+            theta=theta,
+            w=w,
+            terms=["only-one"],
+        )
+
+
+def test_shared_terms_orders_by_product_and_ties_by_column() -> None:
+    tfidf, theta, w = _matrices()
+    frame = _frame()
+    terms = ["alpha", "beta", "gamma"]
+    index = build_index(
+        frame=frame,
+        doc_ids=frame["episode_uri"].tolist(),
+        tfidf=tfidf,
+        theta=theta,
+        w=w,
+        terms=terms,
+    )
+    shared = index.shared_terms("u0", "u3", top_n=3)
+    assert [item["term"] for item in shared] == ["alpha"]
+    assert shared[0]["seed_weight"] == pytest.approx(1.0)
+    assert shared[0]["candidate_weight"] == pytest.approx(0.8)
+    assert shared[0]["score"] == pytest.approx(0.8)
+
+
+def test_shared_terms_missing_uri_or_vocab() -> None:
+    tfidf, theta, w = _matrices()
+    frame = _frame()
+    no_vocab = build_index(
+        frame=frame,
+        doc_ids=frame["episode_uri"].tolist(),
+        tfidf=tfidf,
+        theta=theta,
+        w=w,
+    )
+    assert no_vocab.shared_terms("u0", "u3") == []
+
+    with_vocab = build_index(
+        frame=frame,
+        doc_ids=frame["episode_uri"].tolist(),
+        tfidf=tfidf,
+        theta=theta,
+        w=w,
+        terms=["alpha", "beta", "gamma"],
+    )
+    assert with_vocab.shared_terms("u0", "missing") == []
+    assert with_vocab.shared_terms("u0", "u4") == []
+
+
+def test_shared_terms_top_n_truncation() -> None:
+    tfidf, theta, w = _matrices()
+    frame = _frame()
+    index = build_index(
+        frame=frame,
+        doc_ids=frame["episode_uri"].tolist(),
+        tfidf=tfidf,
+        theta=theta,
+        w=w,
+        terms=["alpha", "beta", "gamma"],
+    )
+    assert len(index.shared_terms("u0", "u3", top_n=1)) == 1
+    assert index.shared_terms("u0", "u3", top_n=0) == []
