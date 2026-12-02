@@ -6,7 +6,7 @@
 - 项目根目录：`/Users/yzh/thesis/podcast_system`
 - 原始数据：`/Users/yzh/thesis/top_podcasts.csv`（软链到 `data/raw/top_podcasts.csv`）
 - 最近更新：2026-12-02
-- 当前阶段：**阶段 0–5 已完成；第 1、2、3、4、5、6 章正文初稿完成；第 7、8 章待写**
+- 当前阶段：**阶段 0–5 已完成；第 1–7 章正文初稿完成；第 8 章待写**
 - 当前分支：`main`；阶段 5 在 worktree 分支 `worktree-stage5-system` 开发，提交见 `git log`
 
 ---
@@ -386,9 +386,19 @@ artifacts/20261201-stage1-136d6ea/
 - [x] **浏览器验证**：总览、榜单（含缺档日期提示）、市场、任意种子/非种子单集相似推荐、实验模式折叠区、主题、实验评测逐页打开；窄屏自动堆叠，页面无横向溢出。
 - [x] **文档**：`docs/阶段5运行说明.md`；README 增加阶段 5 快速开始、`/api/similar` 与 artifacts 依赖说明。
 
+### 第 7 章初稿（2026-12-02）
+
+- [x] 正文 `thesis/第7章_系统实现与测试.md`，源文件 `thesis/_第7章模板.md`；9 节、7 表、5 图（架构图 + 4 张页面截图），正文约 5,516 中文字符。
+- [x] 脚本：`scripts/build_ch7.py`（表格从 artifacts/源码/证据现算）、`scripts/verify_ch7.py`（87 项断言全部通过）、`scripts/collect_ch7_evidence.py`（pytest 165/0、smoke 71/0、`npm run build` 通过）、`scripts/make_figures_ch7.py`、`scripts/capture_ch7_screenshots.py`。
+- [x] 证据：`thesis/ch7_evidence.json` 记录 pytest 165 项、阶段 5 新增 68 项、smoke 71 项、前端构建与装载 19.0 秒。
+- [x] 图：`thesis/figures/fig7_1_system_architecture.png`、`fig7_2_overview_page.png`、`fig7_3_markets_page.png`、`fig7_4_episode_similar_page.png`、`fig7_5_evaluation_page.png`；清单 `figures_ch7.json` 记录 sha256、尺寸与截图环境。
+- [x] `refs/citation_order.json` 仅追加第 7 章模板哈希；第 7 章无新增引用，`verify_refs.py --frozen --strict` 101 项通过。
+- [x] 审查修正：四层结构表述、截图验证口径、`<topic_id>` 路径写法；未改冻结数字、未改实验协议、未重跑实验。
+- 未改 `docs/实验协议.md`，未改任何冻结数字，未覆盖旧 run_id。
+
 之后：
-- 阶段 6：第 7 章《系统实现与测试》（系统已跑通，可开始）；
-- 阶段 7：论文合稿、格式、数字核对。
+- 阶段 7：第 8 章《总结与展望》、摘要、目录、参考文献著录与论文合稿格式。
+- 阶段 8：全文数字核对、图表编号与格式审查。
 
 ---
 
@@ -418,7 +428,8 @@ artifacts/20261201-stage1-136d6ea/
 - [x] 第 4 章（榜单格局与内容特征分析）初稿完成（2026-12-02），9 节 6 表 6 图，`verify_ch4.py` 140 项通过。
 - [x] 第 1 章（绪论）初稿完成（2026-12-02），5 节 1 图，`verify_ch1.py` 56 项通过；参考文献池 23 条。
 - [x] 第 2 章（关键技术概述）初稿完成（2026-12-02），9 节 2 表，`verify_ch2.py` 58 项通过。
-- [ ] 第 7 章《系统实现与测试》现在可以开始（系统已跑通）；第 8 章、摘要、目录、参考文献著录待合稿。
+- [x] 第 7 章《系统实现与测试》初稿完成（2026-12-02）：9 节 7 表 5 图，`verify_ch7.py` 87 项通过；测试证据见 `thesis/ch7_evidence.json`。
+- [ ] 第 8 章《总结与展望》、摘要、目录、参考文献著录待合稿。
 - [ ] 附件 4 开题时间与附件 3 封面日期（2026-11-12）需一致；签字栏待签（与代码无关）。
 
 ---

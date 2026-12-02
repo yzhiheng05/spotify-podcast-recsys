@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-02T10:18:50+00:00",
+  "git": {
+    "commit": "1c8e8bb50072251cad76775659f93c9e6296f44c",
+    "short": "1c8e8bb",
+    "branch": "worktree-stage5-system",
+    "dirty_tracked": false
+  },
+  "python": {
+    "version": "3.12.16",
+    "executable": "python",
+    "platform": "macOS-27.2.1-arm64-arm-64bit"
+  },
+  "node_version": "v26.13.1",
+  "run_id": "20261201-stage3-3809e04",
+  "artifacts_dir": "artifacts",
+  "commands": [
+    {
+      "name": "pytest",
+      "command": "/Users/yzh/thesis/podcast_system/.venv/bin/python -m pytest -q",
+      "returncode": 0,
+      "duration_seconds": 3.683,
+      "stdout_tail": "........................................................................ [ 43%]\n........................................................................ [ 87%]\n.....................                                                    [100%]\n165 passed in 3.21s",
+      "stderr_tail": ""
+    },
+    {
+      "name": "pytest-collect",
+      "command": "/Users/yzh/thesis/podcast_system/.venv/bin/python -m pytest --collect-only -q",
+      "returncode": 0,
+      "duration_seconds": 1.148,
+      "stdout_tail": "ie\ntests/test_seeds.py::test_tier_quotas_rejects_too_few_total\ntests/test_seeds.py::test_tier_quotas_respects_small_pools\ntests/test_seeds.py::test_sample_seeds_is_deterministic_and_satisfies_constraints\ntests/test_seeds.py::test_sample_seeds_ids_ordered_by_tier_then_rank\ntests/test_seeds.py::test_sample_seeds_refuses_when_constraints_impossible\ntests/test_sheet.py::test_merge_top10_dedupes_across_schemes\ntests/test_sheet.py::test_merge_top10_respects_cap\ntests/test_sheet.py::test_scoring_sheet_columns_exact_and_no_scheme_leak\ntests/test_sheet.py::test_scoring_sheet_pair_ids_shuffled_and_unique\ntests/test_sheet.py::test_scoring_sheet_is_deterministic\ntests/test_sheet.py::test_scoring_sheet_written_with_utf8_bom\ntests/test_sheet.py::test_scoring_sheet_truncates_long_description\ntests/test_sheet.py::test_build_scoring_sheet_rejects_unknown_seed\ntests/test_similarity.py::test_precomputed_exclusions_match_apply_exclusions\ntests/test_similarity.py::test_similar_excludes_self_same_show_and_same_title\ntests/test_similarity.py::test_tie_break_uses_doc_id_ascending\ntests/test_similarity.py::test_scheme_selects_different_matrix\ntests/test_similarity.py::test_cosine_not_dot_for_l1_rows\ntests/test_similarity.py::test_unknown_uri_returns_none\ntests/test_similarity.py::test_zero_vector_seed_returns_no_candidates\ntests/test_similarity.py::test_top_k_truncation\ntests/test_similarity.py::test_build_index_rejects_misaligned_inputs\ntests/test_similarity.py::test_shared_terms_orders_by_product_and_ties_by_column\ntests/test_similarity.py::test_shared_terms_missing_uri_or_vocab\ntests/test_similarity.py::test_shared_terms_top_n_truncation\ntests/test_topics.py::test_lda_shapes_and_theta_row_sums\ntests/test_topics.py::test_nmf_shapes_nonnegative_and_reconstruction\ntests/test_topics.py::test_models_deterministic_with_fixed_seed\ntests/test_topics.py::test_top_documents_orders_by_weight\ntests/test_topics.py::test_build_dictionary_restricted_to_vocabulary\ntests/test_topics.py::test_compute_coherence_rejects_u_mass\ntests/test_topics.py::test_top_term_rows_weight_share_uses_full_row_sum\ntests/test_topics.py::test_save_episode_topics_npy_columns_and_npz_no_pickle\ntests/test_trial.py::test_cross_scheme_ranks_records_position_per_scheme\ntests/test_trial.py::test_cross_scheme_ranks_ignores_beyond_depth\ntests/test_trial.py::test_classify_consensus_when_in_two_top10s\ntests/test_trial.py::test_classify_mixed_when_one_top10_but_visible_elsewhere\ntests/test_trial.py::test_classify_outlier_when_only_one_scheme_sees_it\ntests/test_trial.py::test_classify_rejects_empty\ntests/test_trial.py::test_stratify_pool_groups_by_label\ntests/test_trial.py::test_pick_stratified_respects_quota_and_is_deterministic\ntests/test_trial.py::test_pick_stratified_backfills_when_stratum_is_short\ntests/test_trial.py::test_pick_stratified_dedupes_across_strata\ntests/test_vectorize.py::test_matrices_share_vocabulary_and_l2_norm\ntests/test_vectorize.py::test_l1_normalize_rows_sum_to_one\n\n165 tests collected in 0.92s",
+      "stderr_tail": ""
+    },
+    {
+      "name": "smoke",
+      "command": "/Users/yzh/thesis/podcast_system/.venv/bin/python scripts/smoke_stage5.py --artifacts-dir /Users/yzh/thesis/podcast_system/artifacts --run-id 20261201-stage3-3809e04 --env-file /Users/yzh/thesis/podcast_system/.env",
+      "returncode": 0,
+      "duration_seconds": 3.721,
+      "stdout_tail": "[1] 基础表与覆盖范围\n  ✓ shows = 1,980\n  ✓ episodes = 62,270\n  ✓ chart_entries = 312,000\n  ✓ 宽口径英文 = 60,701\n  ✓ 可推荐 = 59,183\n  ✓ 有效日期 = 260\n  ✓ 市场 = 6\n[2] 阶段 1 汇总表\n  ✓ market_overlap = 15\n  ✓ market_concentration = 6\n  ✓ market_concentration_daily = 1,560\n  ✓ market_top_shows = 120\n  ✓ market_duration = 6\n  ✓ market_rank_move = 6\n  ✓ duration_summary = 2\n  ✓ episode_history = 62,270\n  ✓ episode_market_history = 111,232\n[3] 主题表\n  ✓ topic_terms = 700\n  ✓ topic_summary = 35\n  ✓ topic_representatives = 105\n  ✓ episode_topics(nonzero) = 1,455,866\n  ✓ episode_topics LDA = 887,745\n  ✓ episode_topics NMF = 568,121\n[4] 推荐与评测表\n  ✓ recommendation_items = 300\n  ✓ eval_seeds = 10\n  ✓ eval_pairs = 297\n  ✓ eval_per_seed = 30\n  ✓ eval_agreement = 1\n  ✓ eval_stability = 9\n  ✓ eval_metrics = 27\n  ✓ eval_metrics_reviewer = 27\n[5] 冻结指标\n  ✓ 正式 NDCG@A = 0.879988\n  ✓ 正式 NDCG@B = 0.352816\n  ✓ 正式 NDCG@C = 0.350703\n  ✓ 复核 NDCG@A = 0.760875\n  ✓ 复核 NDCG@B = 0.425639\n  ✓ 复核 NDCG@C = 0.480766\n  ✓ 一致性样本 = 297\n  ✓ 完全一致率 = 0.606061\n  ✓ Cohen's kappa = 0.361443\n[6] Flask API（test client）\n  ✓ GET /api/overview 200\n  ✓ overview 可推荐 = 59,183\n  ✓ GET /api/charts 200\n  ✓ 榜单 total = 200\n  ✓ 榜单每页 5 条\n  ✓ 缺档日期 found=false\n  ✓ GET /api/seeds = 10\n  ✓ 种子单集 recommendation_status=frozen_seed\n  ✓ S01 A/B/C 各 10 条\n  ✓ 评价接口 NDCG A = 0.879988\n  ✓ 主题 lda/0 有 20 个词\n  ✓ 主题 lda/0 有 3 个代表单集\n[7] 任意单集相似推荐\n  ✓ 相似度索引 doc_ids = 59,183\n  ✓ 同 show 标题去重 = 419\n  ✓ A/B/C 零向量 = 0\n  ✓ 10 种子 × A/B/C 与冻结 Top10 完全一致\n  ✓ 种子 /api/similar basis=frozen_seed\n  ✓ 种子 /api/similar 10 条\n  ✓ 种子 items 含 explain 字段\n  ✓ 种子 explain_available\n  ✓ 非种子 /api/similar available\n  ✓ 非种子 basis=computed_demo\n  ✓ 非种子 human_evaluated=false\n  ✓ 非种子 10 条\n  ✓ 非种子 items 含 explain 字段\n  ✓ 非种子首条有共同词或主题\n  ✓ 非种子无自身\n  ✓ 非种子 ranks 1..10\n  ✓ 非种子分数非增\n  ✓ 非种子无同 show\n  ✓ 非英文 reason=not_english\n  ✓ 文本不足 reason=insufficient_text\n\n检查项 71 个，失败 0 个\n✓ 阶段 5 集成 smoke 全部通过",
+      "stderr_tail": ""
+    },
+    {
+      "name": "npm-build",
+      "command": "npm run build",
+      "returncode": 0,
+      "duration_seconds": 0.636,
+      "stdout_tail": "> podcast-system-frontend@0.1.0 build\n> vite build\n\nvite v8.4.1 building client environment for production...\ntransforming...\n✓ 629 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.42 kB │ gzip:   0.31 kB\ndist/assets/index-CoGRW4jr.css    7.55 kB │ gzip:   2.31 kB\ndist/assets/index-By75AltT.js   767.92 kB │ gzip: 262.46 kB\n\n✓ built in 167ms",
+      "stderr_tail": "[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit."
+    }
+  ],
+  "pytest": {
+    "files": 14,
+    "def_tests": 155,
+    "collected": 165,
+    "stage5_collected": 68,
+    "stage5_def_tests": 68,
+    "passed": 165,
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 3.683,
+    "ok": true
+  },
+  "smoke": {
+    "skipped": false,
+    "checks": 71,
+    "failed": 0,
+    "duration_seconds": 3.721,
+    "returncode": 0,
+    "ok": true
+  },
+  "npm_build": {
+    "skipped": false,
+    "ok": true,
+    "returncode": 0,
+    "duration_seconds": 0.636
+  },
+  "load_report": {
+    "run_id": "20261201-stage3-3809e04",
+    "stage1_run_id": "20261201-stage1-136d6ea",
+    "elapsed_seconds": 19.0,
+    "episode_topics_mode": "nonzero",
+    "post_counts": {
+      "market_overlap": 15,
+      "market_concentration": 6,
+      "market_concentration_daily": 1560,
+      "market_top_shows": 120,
+      "market_duration": 6,
+      "duration_summary": 2,
+      "market_rank_move": 6,
+      "episode_history": 62270,
+      "episode_market_history": 111232,
+      "topic_terms": 700,
+      "topic_summary": 35,
+      "topic_representatives": 105,
+      "recommendation_items": 300,
+      "eval_seeds": 10,
+      "eval_pairs": 297,
+      "eval_metrics": 27,
+      "eval_per_seed": 30,
+      "eval_agreement": 1,
+      "eval_stability": 9,
+      "eval_metrics_reviewer": 27,
+      "episode_topics": 1455866
+    }
+  },
+  "ok": true
+}

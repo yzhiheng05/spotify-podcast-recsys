@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-02T10:16:06+00:00",
+  "figures": {
+    "fig7_1_system_architecture.png": {
+      "sha256": "48320a3ffa631aa969f6e70c19ca07633544b4d8ad3144846aac45d72089a696",
+      "kind": "matplotlib",
+      "width": 2187,
+      "height": 1156,
+      "dpi": 300,
+      "figsize_inches": [
+        9.2,
+        4.8
+      ],
+      "font": "DejaVu Sans (English labels)",
+      "nodes": [
+        "Browser: Vue 3 + ECharts",
+        "Vite dev server",
+        "Flask JSON API",
+        "MySQL",
+        "Frozen artifacts",
+        "load_stage5.py"
+      ],
+      "edges": [
+        "Browser -> Vite (HTTP)",
+        "Vite -> Flask (proxy /api)",
+        "Flask -> MySQL (SQL)",
+        "Frozen artifacts -> load_stage5.py (read)",
+        "load_stage5.py -> MySQL (batch write)",
+        "Flask -> Frozen artifacts (similarity index, read-only)"
+      ],
+      "generated_at": "2026-12-02T10:14:10+00:00",
+      "git_commit": "1c8e8bb"
+    },
+    "fig7_2_overview_page.png": {
+      "sha256": "69ae07b97bac7760844f7f618ae6f61868ee744d436234e5456b4d332577bdad",
+      "kind": "screenshot",
+      "width": 2880,
+      "height": 2000,
+      "url": "http://127.0.0.1:5173/",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "device_scale_factor": 2.0,
+      "captured_at": "2026-12-02T10:16:01+00:00",
+      "capture": "playwright chromium headless"
+    },
+    "fig7_3_markets_page.png": {
+      "sha256": "eb611057ed29dc0b0003eb87f6a25b9e5751d742e47371e8d59fb9f03791c006",
+      "kind": "screenshot",
+      "width": 2880,
+      "height": 2000,
+      "url": "http://127.0.0.1:5173/markets",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "device_scale_factor": 2.0,
+      "captured_at": "2026-12-02T10:16:02+00:00",
+      "capture": "playwright chromium headless"
+    },
+    "fig7_4_episode_similar_page.png": {
+      "sha256": "77e84e7075ae05f9efada7af3b3c58fd1278ad18d2ac90a4a7575433e6a94c5d",
+      "kind": "screenshot",
+      "width": 2880,
+      "height": 2000,
+      "url": "http://127.0.0.1:5173/episodes/6BDYGFNfTX9UTKnINy4VTP",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "device_scale_factor": 2.0,
+      "captured_at": "2026-12-02T10:16:05+00:00",
+      "capture": "playwright chromium headless"
+    },
+    "fig7_5_evaluation_page.png": {
+      "sha256": "7e958cd92275147b9c341b272f29ab287cbf9499beb031b85d6138fbe7177d9f",
+      "kind": "screenshot",
+      "width": 2880,
+      "height": 2000,
+      "url": "http://127.0.0.1:5173/evaluation",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "device_scale_factor": 2.0,
+      "captured_at": "2026-12-02T10:16:06+00:00",
+      "capture": "playwright chromium headless"
+    }
+  }
+}
