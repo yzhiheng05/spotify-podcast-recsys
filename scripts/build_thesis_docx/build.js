@@ -311,17 +311,22 @@ function cover() {
 
 function statement(title1, title2, paragraphs, signatures) {
   const children = [
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 120 }, children: [run(title1, { size: 44, bold: true })] }),
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 240 }, children: [run(title2, { size: 32, bold: true })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 120 }, children: [run(title1, { size: 32, bold: true, font: FANGSONG })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 240 }, children: [run(title2, { size: 32, bold: true, font: FANGSONG })] }),
   ];
-  for (const text of paragraphs) children.push(bodyPara([{ text }]));
+  for (const text of paragraphs) {
+    children.push(new Paragraph({
+      spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+      indent: { firstLine: 480 },
+      children: [run(text, { size: 24, font: FANGSONG })],
+    }));
+  }
   children.push(new Paragraph({ spacing: { before: 600, after: 0 }, children: [] }));
   for (const line of signatures) {
     children.push(new Paragraph({
       alignment: AlignmentType.RIGHT,
-      style: "Body",
-      indent: { firstLine: 0 },
-      children: [run(line, { size: 24 })],
+      spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+      children: [run(line, { size: 24, font: FANGSONG })],
     }));
   }
   return children;
@@ -386,7 +391,7 @@ function referenceSection(refs) {
 }
 
 function acknowledgmentSection(paras) {
-  const children = [headingPara("致  谢", HeadingLevel.HEADING_1)];
+  const children = [headingPara("致  谢", HeadingLevel.HEADING_1, { size: 36 })];
   for (const text of paras) children.push(bodyPara([{ text }]));
   return children;
 }
