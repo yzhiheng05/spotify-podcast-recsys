@@ -72,6 +72,8 @@ npm run build
 API 端点：`/api/health`、`/api/overview`、`/api/charts/filters`、`/api/charts`、
 `/api/markets`、`/api/markets/<region>`、`/api/episodes/<uri>`、`/api/topics`、
 `/api/topics/<model>/<topic_id>`、`/api/seeds`、`/api/recommend`、`/api/evaluation`。
+API 根路径 `http://127.0.0.1:5001/` 返回端点索引；网页入口是
+`http://127.0.0.1:5173`，健康检查是 `http://127.0.0.1:5001/api/health`。
 详细口径、错误约定与 worktree 注意事项见 `docs/阶段5运行说明.md`。
 
 ## 目录

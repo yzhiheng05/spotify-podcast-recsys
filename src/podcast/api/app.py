@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from flask import Flask, Blueprint, current_app, g, jsonify
 
 import pymysql
@@ -132,7 +134,37 @@ def create_app(connect_fn=None) -> Flask:
     app = Flask(__name__)
     app.json.ensure_ascii = False
     app.config["DB_CONNECT"] = connect_fn or default_connect
+    app.config["FRONTEND_URL"] = os.getenv("FRONTEND_URL", "http://127.0.0.1:5173")
     app.register_blueprint(api_bp)
+
+    @app.get("/")
+    def api_index():
+        frontend = current_app.config["FRONTEND_URL"]
+        return _ok(
+            {
+                "service": "Spotify 播客分析与推荐系统 API",
+                "message": (
+                    "这是 JSON API 服务，不是网页。网页入口请访问 "
+                    f"{frontend}；API 健康检查为 /api/health。"
+                ),
+                "frontend": frontend,
+                "api_base": "/api",
+                "health": "/api/health",
+                "endpoints": [
+                    "/api/overview",
+                    "/api/charts/filters",
+                    "/api/charts?date=2026-07-27&market=us",
+                    "/api/markets",
+                    "/api/markets/us",
+                    "/api/episodes/<episode_uri>",
+                    "/api/topics",
+                    "/api/topics/lda/0",
+                    "/api/seeds",
+                    "/api/recommend?seed_id=S01",
+                    "/api/evaluation",
+                ],
+            }
+        )
 
     @app.teardown_appcontext
     def close_db(exc):
@@ -150,7 +182,12 @@ def create_app(connect_fn=None) -> Flask:
 
     @app.errorhandler(404)
     def handle_404(exc):
-        return _error("not_found", "接口不存在", 404)
+        frontend = current_app.config["FRONTEND_URL"]
+        return _error(
+            "not_found",
+            f"接口不存在。API 根路径没有网页；网页入口 {frontend}，健康检查 /api/health。",
+            404,
+        )
 
     @app.errorhandler(405)
     def handle_405(exc):

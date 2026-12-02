@@ -78,6 +78,17 @@ def test_health_envelope() -> None:
     assert body["data"]["counts"]["episodes"] == 62270
 
 
+def test_root_route_is_api_index() -> None:
+    response = _client([]).get("/")
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body["ok"] is True
+    assert body["data"]["api_base"] == "/api"
+    assert body["data"]["health"] == "/api/health"
+    assert "5173" in body["data"]["frontend"]
+    assert "/api/overview" in body["data"]["endpoints"]
+
+
 def test_overview_envelope() -> None:
     response = _client(_overview_responses()).get("/api/overview")
     assert response.status_code == 200
